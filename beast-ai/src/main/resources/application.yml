@@ -1,0 +1,38 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: beast-ai
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        namespace: campus-beast
+        group: DEFAULT_GROUP
+
+ai:
+  api-key: your-api-key
+  api-url: https://api.example.com/v1/completions
+  model: text-davinci-003
+  max-tokens: 500
+  temperature: 0.7
+
+sentinel:
+  transport:
+    dashboard: localhost:8718
+    port: 8725
+  web-context-unify: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.campusbeast: DEBUG

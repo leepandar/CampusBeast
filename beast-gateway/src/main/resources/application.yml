@@ -1,0 +1,82 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: beast-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        namespace: campus-beast
+        group: DEFAULT_GROUP
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: auth-route
+          uri: lb://beast-auth
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=1
+            - name: Sentinel
+              args:
+                fallbackUri: forward:/fallback/auth
+
+        - id: user-route
+          uri: lb://beast-user
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=1
+            - name: Sentinel
+              args:
+                fallbackUri: forward:/fallback/user
+
+        - id: class-route
+          uri: lb://beast-class
+          predicates:
+            - Path=/api/class/**
+          filters:
+            - StripPrefix=1
+
+        - id: pet-route
+          uri: lb://beast-pet
+          predicates:
+            - Path=/api/pet/**
+          filters:
+            - StripPrefix=1
+
+        - id: task-route
+          uri: lb://beast-task
+          predicates:
+            - Path=/api/task/**
+          filters:
+            - StripPrefix=1
+
+        - id: story-route
+          uri: lb://beast-story
+          predicates:
+            - Path=/api/story/**
+          filters:
+            - StripPrefix=1
+
+        - id: ai-route
+          uri: lb://beast-ai
+          predicates:
+            - Path=/api/ai/**
+          filters:
+            - StripPrefix=1
+
+sentinel:
+  transport:
+    dashboard: localhost:8718
+    port: 8719
+  web-context-unify: false
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG

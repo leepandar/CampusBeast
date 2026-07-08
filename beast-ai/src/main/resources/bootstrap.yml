@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: beast-ai
+  cloud:
+    nacos:
+      config:
+        server-addr: localhost:8848
+        namespace: campus-beast
+        group: DEFAULT_GROUP
+        file-extension: yml

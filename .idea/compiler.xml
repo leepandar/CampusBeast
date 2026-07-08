@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="beast-auth" />
+        <module name="beast-gateway" />
+        <module name="beast-common" />
+        <module name="beast-story" />
+        <module name="beast-class" />
+        <module name="beast-user" />
+        <module name="beast-pet" />
+        <module name="beast-task" />
+        <module name="beast-ai" />
+      </profile>
+    </annotationProcessing>
+  </component>
+</project>
