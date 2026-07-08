@@ -1,0 +1,9 @@
+schema_version: 1
+module_path: beast_ai
+title: AI 能力封装服务（beast-ai）
+scope:
+    - beast-ai/
+source_files: []
+depends_on: []
+related_to:
+    - path: beast_story

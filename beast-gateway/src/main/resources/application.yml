@@ -10,6 +10,11 @@ spring:
         server-addr: localhost:8848
         namespace: campus-beast
         group: DEFAULT_GROUP
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
     gateway:
       discovery:
         locator:
@@ -39,7 +44,7 @@ spring:
         - id: class-route
           uri: lb://beast-class
           predicates:
-            - Path=/api/class/**
+            - Path=/api/class/**,/api/student/**,/api/school/**
           filters:
             - StripPrefix=1
 
@@ -76,6 +81,18 @@ sentinel:
     dashboard: localhost:8718
     port: 8719
   web-context-unify: false
+
+sa-token:
+  token-name: Authorization
+  token-style: uuid
+  is-logout-clear-login: true
+  is-concurrent: true
+  is-share: false
+  timeout: 86400
+  activity-timeout: -1
+  is-read-cookie: false
+  is-read-header: true
+  is-read-body: false
 
 logging:
   level:

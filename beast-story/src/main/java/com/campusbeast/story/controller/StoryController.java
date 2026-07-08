@@ -4,6 +4,7 @@ import com.campusbeast.common.exception.BusinessException;
 import com.campusbeast.common.response.R;
 import com.campusbeast.story.entity.StoryChapter;
 import com.campusbeast.story.entity.StoryInteraction;
+import com.campusbeast.story.service.DailyStoryService;
 import com.campusbeast.story.service.StoryService;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -18,9 +19,11 @@ import java.util.List;
 public class StoryController {
 
     private final StoryService storyService;
+    private final DailyStoryService dailyStoryService;
 
-    public StoryController(StoryService storyService) {
+    public StoryController(StoryService storyService, DailyStoryService dailyStoryService) {
         this.storyService = storyService;
+        this.dailyStoryService = dailyStoryService;
     }
 
     @GetMapping("/beast/{beastId}/chapters")
@@ -54,6 +57,18 @@ public class StoryController {
             throw new BusinessException(400, "交互失败");
         }
         return R.success("交互成功", interaction);
+    }
+
+    @PostMapping("/daily/generate")
+    public R<Void> generateDailyStories() {
+        dailyStoryService.generateDailyStories();
+        return R.success("每日剧情生成任务已启动");
+    }
+
+    @PostMapping("/daily/generate/{beastId}")
+    public R<Void> generateDailyStoryForBeast(@PathVariable Long beastId) {
+        dailyStoryService.generateDailyStoryForBeast(beastId);
+        return R.success("每日剧情生成成功");
     }
 
     @Data

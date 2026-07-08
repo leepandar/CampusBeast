@@ -1,0 +1,307 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: zh-CN
+branch: main
+nodes_managed: true
+exported_at: "2026-07-08T09:45:18Z"
+modules:
+    "":
+        dir_name: CampusBeast 神兽校园微服务聚合工程
+        title: CampusBeast 神兽校园微服务聚合工程
+        scope:
+            - README.md
+            - pom.xml
+            - .idea\.gitignore
+            - .idea\CampusBeast.iml
+            - .idea\compiler.xml
+            - .idea\misc.xml
+            - .idea\modules.xml
+            - .idea\vcs.xml
+            - .idea\workspace.xml
+            - beast-ai\beast-ai.iml
+            - beast-ai\pom.xml
+            - beast-ai\src\main\java\com\campusbeast\ai\AiApplication.java
+            - beast-ai\src\main\java\com\campusbeast\ai\config\AiConfig.java
+            - beast-ai\src\main\java\com\campusbeast\ai\controller\AiController.java
+            - beast-ai\src\main\java\com\campusbeast\ai\service\AiService.java
+            - beast-ai\src\main\java\com\campusbeast\ai\service\impl\AiServiceImpl.java
+            - beast-ai\src\main\resources\application.yml
+            - beast-ai\src\main\resources\bootstrap.yml
+            - beast-auth\pom.xml
+            - beast-auth\src\main\java\com\campusbeast\auth\AuthApplication.java
+            - beast-auth\src\main\java\com\campusbeast\auth\config\AuthConfig.java
+            - beast-auth\src\main\java\com\campusbeast\auth\config\SaTokenConfig.java
+            - beast-auth\src\main\java\com\campusbeast\auth\controller\AuthController.java
+            - beast-auth\src\main\resources\application.yml
+            - beast-auth\src\main\resources\bootstrap.yml
+            - beast-class\pom.xml
+            - beast-class\src\main\java\com\campusbeast\classs\ClassApplication.java
+            - beast-class\src\main\java\com\campusbeast\classs\controller\ClassController.java
+            - beast-class\src\main\java\com\campusbeast\classs\controller\SchoolController.java
+            - beast-class\src\main\java\com\campusbeast\classs\entity\Classs.java
+            - beast-class\src\main\java\com\campusbeast\classs\entity\Grade.java
+            - beast-class\src\main\java\com\campusbeast\classs\entity\School.java
+            - beast-class\src\main\java\com\campusbeast\classs\entity\Student.java
+            - beast-class\src\main\java\com\campusbeast\classs\mapper\ClassMapper.java
+            - beast-class\src\main\java\com\campusbeast\classs\mapper\GradeMapper.java
+            - beast-class\src\main\java\com\campusbeast\classs\mapper\SchoolMapper.java
+            - beast-class\src\main\java\com\campusbeast\classs\mapper\StudentMapper.java
+            - beast-class\src\main\java\com\campusbeast\classs\service\ClassService.java
+            - beast-class\src\main\java\com\campusbeast\classs\service\SchoolService.java
+            - beast-class\src\main\java\com\campusbeast\classs\service\impl\ClassServiceImpl.java
+            - beast-class\src\main\java\com\campusbeast\classs\service\impl\SchoolServiceImpl.java
+            - beast-class\src\main\resources\application.yml
+            - beast-class\src\main\resources\bootstrap.yml
+            - beast-common\pom.xml
+            - beast-common\src\main\java\com\campusbeast\common\config\MyBatisPlusMetaHandler.java
+            - beast-common\src\main\java\com\campusbeast\common\entity\BaseEntity.java
+            - beast-common\src\main\java\com\campusbeast\common\exception\BusinessException.java
+            - beast-common\src\main\java\com\campusbeast\common\exception\GlobalExceptionHandler.java
+            - beast-common\src\main\java\com\campusbeast\common\feign\AiFeignClient.java
+            - beast-common\src\main\java\com\campusbeast\common\feign\AiFeignClientFallback.java
+            - beast-common\src\main\java\com\campusbeast\common\feign\PetFeignClient.java
+            - beast-common\src\main\java\com\campusbeast\common\feign\PetFeignClientFallback.java
+            - beast-common\src\main\java\com\campusbeast\common\feign\TaskFeignClient.java
+            - beast-common\src\main\java\com\campusbeast\common\feign\TaskFeignClientFallback.java
+            - beast-common\src\main\java\com\campusbeast\common\feign\UserFeignClient.java
+            - beast-common\src\main\java\com\campusbeast\common\feign\UserFeignClientFallback.java
+            - beast-common\src\main\java\com\campusbeast\common\response\R.java
+            - beast-common\src\main\java\com\campusbeast\common\util\IdGenerator.java
+            - beast-common\src\main\java\com\campusbeast\common\util\PasswordUtil.java
+            - beast-gateway\pom.xml
+            - beast-gateway\src\main\java\com\campusbeast\gateway\GatewayApplication.java
+            - beast-gateway\src\main\java\com\campusbeast\gateway\controller\FallbackController.java
+            - beast-gateway\src\main\java\com\campusbeast\gateway\filter\SaTokenFilter.java
+            - beast-gateway\src\main\resources\application.yml
+            - beast-gateway\src\main\resources\bootstrap.yml
+            - beast-pet\pom.xml
+            - beast-pet\src\main\java\com\campusbeast\pet\PetApplication.java
+            - beast-pet\src\main\java\com\campusbeast\pet\controller\BeastController.java
+            - beast-pet\src\main\java\com\campusbeast\pet\entity\Beast.java
+            - beast-pet\src\main\java\com\campusbeast\pet\entity\BeastEvolution.java
+            - beast-pet\src\main\java\com\campusbeast\pet\entity\BeastGrowthLog.java
+            - beast-pet\src\main\java\com\campusbeast\pet\mapper\BeastGrowthLogMapper.java
+            - beast-pet\src\main\java\com\campusbeast\pet\mapper\BeastMapper.java
+            - beast-pet\src\main\java\com\campusbeast\pet\service\BeastService.java
+            - beast-pet\src\main\java\com\campusbeast\pet\service\impl\BeastServiceImpl.java
+            - beast-pet\src\main\resources\application.yml
+            - beast-pet\src\main\resources\bootstrap.yml
+            - beast-story\pom.xml
+            - beast-story\src\main\java\com\campusbeast\story\StoryApplication.java
+            - beast-story\src\main\java\com\campusbeast\story\controller\StoryController.java
+            - beast-story\src\main\java\com\campusbeast\story\entity\StoryChapter.java
+            - beast-story\src\main\java\com\campusbeast\story\entity\StoryInteraction.java
+            - beast-story\src\main\java\com\campusbeast\story\mapper\StoryChapterMapper.java
+            - beast-story\src\main\java\com\campusbeast\story\mapper\StoryInteractionMapper.java
+            - beast-story\src\main\java\com\campusbeast\story\service\StoryService.java
+            - beast-story\src\main\java\com\campusbeast\story\service\impl\StoryServiceImpl.java
+            - beast-story\src\main\resources\application.yml
+            - beast-story\src\main\resources\bootstrap.yml
+            - beast-task\pom.xml
+            - beast-task\src\main\java\com\campusbeast\task\TaskApplication.java
+            - beast-task\src\main\java\com\campusbeast\task\controller\TaskController.java
+            - beast-task\src\main\java\com\campusbeast\task\entity\StudentTask.java
+            - beast-task\src\main\java\com\campusbeast\task\entity\Task.java
+            - beast-task\src\main\java\com\campusbeast\task\mapper\StudentTaskMapper.java
+            - beast-task\src\main\java\com\campusbeast\task\mapper\TaskMapper.java
+            - beast-task\src\main\java\com\campusbeast\task\service\TaskService.java
+            - beast-task\src\main\java\com\campusbeast\task\service\impl\TaskServiceImpl.java
+            - beast-task\src\main\resources\application.yml
+            - beast-task\src\main\resources\bootstrap.yml
+            - beast-user\pom.xml
+            - beast-user\src\main\java\com\campusbeast\user\UserApplication.java
+            - beast-user\src\main\java\com\campusbeast\user\config\MyBatisPlusConfig.java
+            - beast-user\src\main\java\com\campusbeast\user\controller\UserController.java
+            - beast-user\src\main\java\com\campusbeast\user\entity\Role.java
+            - beast-user\src\main\java\com\campusbeast\user\entity\User.java
+            - beast-user\src\main\java\com\campusbeast\user\entity\UserRole.java
+            - beast-user\src\main\java\com\campusbeast\user\mapper\RoleMapper.java
+            - beast-user\src\main\java\com\campusbeast\user\mapper\UserMapper.java
+            - beast-user\src\main\java\com\campusbeast\user\mapper\UserRoleMapper.java
+            - beast-user\src\main\java\com\campusbeast\user\service\UserService.java
+            - beast-user\src\main\java\com\campusbeast\user\service\impl\UserServiceImpl.java
+            - beast-user\src\main\resources\application.yml
+            - beast-user\src\main\resources\bootstrap.yml
+            - docs\01-产品需求.md
+            - docs\02-系统架构设计.md
+            - docs\03-数据库设计.md
+            - sql\init.sql
+        source_files: []
+        children:
+            - beast_ai
+            - beast_auth
+            - beast_class
+            - beast_common
+            - beast_gateway
+            - beast_pet
+            - beast_story
+            - beast_task
+            - beast_user
+        depends_on: []
+        related_to: []
+    beast_ai:
+        dir_name: AI 能力封装服务（beast-ai）
+        title: AI 能力封装服务（beast-ai）
+        scope:
+            - beast-ai/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: beast_story
+    beast_auth:
+        dir_name: 认证服务（beast-auth）
+        title: 认证服务（beast-auth）
+        scope:
+            - beast-auth/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: beast_gateway
+            - path: beast_user
+    beast_class:
+        dir_name: 班级模块（学校_年级_班级_学生管理）
+        title: 班级模块（学校/年级/班级/学生管理）
+        scope:
+            - beast-class/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: beast_task
+    beast_common:
+        dir_name: 公共基础依赖与跨服务契约（beast-common）
+        title: 公共基础依赖与跨服务契约（beast-common）
+        scope:
+            - beast-common/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    beast_gateway:
+        dir_name: CampusBeast API 网关（beast-gateway）
+        title: CampusBeast API 网关（beast-gateway）
+        scope:
+            - beast-gateway/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: beast_auth
+    beast_pet:
+        dir_name: 神兽宠物服务（beast-pet）
+        title: 神兽宠物服务（beast-pet）
+        scope:
+            - beast-pet/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: beast_task
+    beast_story:
+        dir_name: 剧情（AI 故事）微服务
+        title: 剧情（AI 故事）微服务
+        scope:
+            - beast-story/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: beast_ai
+    beast_task:
+        dir_name: 任务系统微服务（beast-task）
+        title: 任务系统微服务（beast-task）
+        scope:
+            - beast-task/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: beast_class
+            - path: beast_pet
+    beast_user:
+        dir_name: 用户服务模块（beast-user）
+        title: 用户服务模块（beast-user）
+        scope:
+            - beast-user/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: beast_auth
+    build_system:
+        dir_name: Maven 多模块聚合构建体系
+        title: Maven 多模块聚合构建体系
+        scope: []
+        source_files:
+            - pom.xml
+            - beast-common/pom.xml
+            - beast-gateway/pom.xml
+            - beast-user/pom.xml
+        children: []
+        depends_on: []
+        related_to: []
+    configuration_system:
+        dir_name: 基于 Nacos 的 Spring Cloud 配置体系
+        title: 基于 Nacos 的 Spring Cloud 配置体系
+        scope: []
+        source_files:
+            - beast-auth/src/main/resources/bootstrap.yml
+            - beast-auth/src/main/resources/application.yml
+            - beast-gateway/src/main/resources/bootstrap.yml
+            - beast-gateway/src/main/resources/application.yml
+            - beast-user/src/main/resources/bootstrap.yml
+            - beast-user/src/main/resources/application.yml
+            - beast-ai/src/main/java/com/campusbeast/ai/config/AiConfig.java
+            - beast-common/src/main/java/com/campusbeast/common/config/MyBatisPlusMetaHandler.java
+        children: []
+        depends_on: []
+        related_to: []
+    dependency_management:
+        dir_name: Maven 多模块依赖版本统一管理
+        title: Maven 多模块依赖版本统一管理
+        scope: []
+        source_files:
+            - pom.xml
+            - beast-common/pom.xml
+            - beast-gateway/pom.xml
+            - beast-auth/pom.xml
+        children: []
+        depends_on: []
+        related_to: []
+    error_handling:
+        dir_name: 统一业务异常与全局错误处理体系
+        title: 统一业务异常与全局错误处理体系
+        scope: []
+        source_files:
+            - beast-common/src/main/java/com/campusbeast/common/exception/BusinessException.java
+            - beast-common/src/main/java/com/campusbeast/common/exception/GlobalExceptionHandler.java
+            - beast-common/src/main/java/com/campusbeast/common/response/R.java
+            - beast-common/src/main/java/com/campusbeast/common/feign/AiFeignClientFallback.java
+        children: []
+        depends_on: []
+        related_to: []
+    frontend_style:
+        dir_name: 前端样式系统：本仓库不包含前端代码
+        title: 前端样式系统：本仓库不包含前端代码
+        scope: []
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    logging_system:
+        dir_name: 基于 Lombok Slf4j 的轻量级日志体系
+        title: 基于 Lombok Slf4j 的轻量级日志体系
+        scope: []
+        source_files:
+            - beast-common/src/main/java/com/campusbeast/common/exception/GlobalExceptionHandler.java
+            - beast-task/src/main/java/com/campusbeast/task/service/impl/TaskServiceImpl.java
+            - beast-pet/src/main/java/com/campusbeast/pet/service/impl/BeastServiceImpl.java
+            - beast-ai/src/main/java/com/campusbeast/ai/service/impl/AiServiceImpl.java
+            - beast-ai/src/main/resources/application.yml
+            - beast-task/src/main/resources/application.yml
+            - beast-pet/src/main/resources/application.yml
+        children: []
+        depends_on: []
+        related_to: []

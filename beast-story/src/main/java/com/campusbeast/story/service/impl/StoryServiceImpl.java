@@ -2,7 +2,8 @@ package com.campusbeast.story.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.campusbeast.ai.service.AiService;
+import com.campusbeast.common.feign.AiFeignClient;
+import com.campusbeast.common.response.R;
 import com.campusbeast.story.entity.StoryChapter;
 import com.campusbeast.story.entity.StoryInteraction;
 import com.campusbeast.story.mapper.StoryChapterMapper;
@@ -12,18 +13,20 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
 public class StoryServiceImpl extends ServiceImpl<StoryChapterMapper, StoryChapter> implements StoryService {
 
     private final StoryInteractionMapper interactionMapper;
-    private final AiService aiService;
+    private final AiFeignClient aiFeignClient;
 
-    public StoryServiceImpl(StoryInteractionMapper interactionMapper, AiService aiService) {
+    public StoryServiceImpl(StoryInteractionMapper interactionMapper, AiFeignClient aiFeignClient) {
         this.interactionMapper = interactionMapper;
-        this.aiService = aiService;
+        this.aiFeignClient = aiFeignClient;
     }
 
     @Override
@@ -57,7 +60,17 @@ public class StoryServiceImpl extends ServiceImpl<StoryChapterMapper, StoryChapt
         }
 
         String prompt = buildPrompt(chapter, input);
-        String aiResponse = aiService.generateStoryResponse(prompt);
+
+        Map<String, String> request = new HashMap<>();
+        request.put("prompt", prompt);
+        R<String> aiResponseResult = aiFeignClient.generateStory(request);
+
+        String aiResponse;
+        if (aiResponseResult.getCode() == 200 && aiResponseResult.getData() != null) {
+            aiResponse = aiResponseResult.getData();
+        } else {
+            aiResponse = "神兽眨了眨眼睛，似乎在思考着什么...\n\n（AI服务暂时不可用，神兽正在等待你的下一次互动）";
+        }
 
         StoryInteraction interaction = new StoryInteraction();
         interaction.setChapterId(chapterId);

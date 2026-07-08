@@ -16,7 +16,7 @@ public class IdGenerator {
         private static final Snowflake INSTANCE = new Snowflake();
         private final long workerId = 1L;
         private final long dataCenterId = 1L;
-        private final long sequence = 0L;
+        private long sequence = 0L;
         private long lastTimestamp = -1L;
         private final long workerIdBits = 5L;
         private final long dataCenterIdBits = 5L;

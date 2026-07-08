@@ -42,6 +42,15 @@ public class UserController {
         return R.success(user);
     }
 
+    @GetMapping("/username/{username}")
+    public R<User> getByUsername(@PathVariable String username) {
+        User user = userService.getByUsername(username);
+        if (user == null) {
+            throw new BusinessException(404, "用户不存在");
+        }
+        return R.success(user);
+    }
+
     @PostMapping
     public R<User> create(@Validated @RequestBody CreateRequest request) {
         User user = new User();
@@ -53,6 +62,24 @@ public class UserController {
         user.setStatus(1);
         userService.save(user);
         return R.success("创建成功", user);
+    }
+
+    @PostMapping("/register")
+    public R<User> register(@RequestBody CreateRequest request) {
+        // 检查用户名是否已存在
+        User existing = userService.getByUsername(request.getUsername());
+        if (existing != null) {
+            throw new BusinessException(400, "用户名已存在");
+        }
+        User user = new User();
+        user.setUsername(request.getUsername());
+        user.setPassword(PasswordUtil.encrypt(request.getPassword()));
+        user.setNickname(request.getNickname());
+        user.setPhone(request.getPhone());
+        user.setUserType(request.getUserType() != null ? request.getUserType() : "STUDENT");
+        user.setStatus(1);
+        userService.save(user);
+        return R.success("注册成功", user);
     }
 
     @PutMapping("/{id}")

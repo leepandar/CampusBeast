@@ -3,8 +3,10 @@ package com.campusbeast.task.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.campusbeast.common.exception.BusinessException;
 import com.campusbeast.common.response.R;
+import com.campusbeast.task.entity.ClassTask;
 import com.campusbeast.task.entity.StudentTask;
 import com.campusbeast.task.entity.Task;
+import com.campusbeast.task.service.ClassTaskService;
 import com.campusbeast.task.service.TaskService;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -19,9 +21,11 @@ import java.util.List;
 public class TaskController {
 
     private final TaskService taskService;
+    private final ClassTaskService classTaskService;
 
-    public TaskController(TaskService taskService) {
+    public TaskController(TaskService taskService, ClassTaskService classTaskService) {
         this.taskService = taskService;
+        this.classTaskService = classTaskService;
     }
 
     @GetMapping("/list")
@@ -69,9 +73,24 @@ public class TaskController {
     }
 
     @PostMapping("/complete/{studentTaskId}")
-    public R<Void> completeTask(@PathVariable Long studentTaskId) {
-        taskService.completeTask(studentTaskId);
+    public R<Void> completeTask(@PathVariable Long studentTaskId, @RequestParam Long classId) {
+        taskService.completeTask(studentTaskId, classId);
         return R.success("任务完成");
+    }
+
+    @GetMapping("/class/{classId}/tasks")
+    public R<List<ClassTask>> getClassTasks(@PathVariable Long classId) {
+        List<ClassTask> classTasks = classTaskService.getActiveClassTasks(classId);
+        return R.success(classTasks);
+    }
+
+    @PostMapping("/class-task")
+    public R<ClassTask> createClassTask(@Validated @RequestBody CreateClassTaskRequest request) {
+        ClassTask classTask = classTaskService.createClassTask(
+                request.getClassId(), request.getTaskId(), request.getTitle(),
+                request.getDescription(), request.getTargetCount(),
+                request.getBonusExp(), request.getBonusScore(), request.getDeadline());
+        return R.success("班级任务创建成功", classTask);
     }
 
     @Data
@@ -109,6 +128,28 @@ public class TaskController {
 
         @NotNull(message = "任务ID不能为空")
         private Long taskId;
+    }
+
+    @Data
+    public static class CreateClassTaskRequest {
+        @NotNull(message = "班级ID不能为空")
+        private Long classId;
+
+        private Long taskId;
+
+        @NotBlank(message = "任务标题不能为空")
+        private String title;
+
+        private String description;
+
+        @NotNull(message = "目标人数不能为空")
+        private Integer targetCount;
+
+        private Integer bonusExp;
+
+        private Integer bonusScore;
+
+        private String deadline;
     }
 
 }

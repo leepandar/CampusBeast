@@ -12,6 +12,6 @@ public interface TaskService extends IService<Task> {
 
     StudentTask acceptTask(Long studentId, Long taskId);
 
-    void completeTask(Long studentTaskId);
+    void completeTask(Long studentTaskId, Long classId);
 
 }
