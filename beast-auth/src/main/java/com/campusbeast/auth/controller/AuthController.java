@@ -2,7 +2,7 @@ package com.campusbeast.auth.controller;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.campusbeast.common.exception.BusinessException;
-import com.campusbeast.common.feign.UserFeignClient;
+import com.campusbeast.api.feign.UserFeignClient;
 import com.campusbeast.common.response.R;
 import com.campusbeast.common.util.PasswordUtil;
 import jakarta.validation.constraints.NotBlank;

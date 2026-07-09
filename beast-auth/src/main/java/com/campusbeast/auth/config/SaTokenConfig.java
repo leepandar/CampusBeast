@@ -1,7 +1,7 @@
 package com.campusbeast.auth.config;
 
 import cn.dev33.satoken.stp.StpInterface;
-import com.campusbeast.common.feign.UserFeignClient;
+import com.campusbeast.api.feign.UserFeignClient;
 import com.campusbeast.common.response.R;
 import org.springframework.context.annotation.Configuration;
 

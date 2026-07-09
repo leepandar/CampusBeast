@@ -2,8 +2,8 @@ package com.campusbeast.task.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.campusbeast.common.feign.PetFeignClient;
-import com.campusbeast.common.feign.StudentFeignClient;
+import com.campusbeast.api.feign.PetFeignClient;
+import com.campusbeast.api.feign.StudentFeignClient;
 import com.campusbeast.task.entity.ScoreLog;
 import com.campusbeast.task.entity.StudentTask;
 import com.campusbeast.task.entity.Task;

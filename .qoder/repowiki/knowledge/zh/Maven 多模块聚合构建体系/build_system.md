@@ -1,21 +1,28 @@
-本项目采用 Maven 多模块聚合工程组织构建，根 pom.xml 作为父 POM 统一管理版本与插件，通过 modules 声明全部 9 个子模块（beast-common、beast-gateway、beast-auth、beast-user、beast-class、beast-pet、beast-task、beast-story、beast-ai），子模块仅继承父 POM 并通过依赖引入公共包。
+## 构建系统与依赖管理
 
-核心构建机制：
-- 父 POM 继承 spring-boot-starter-parent:3.3.0，统一 Java 21、Spring Cloud 2023.0.2、Spring Cloud Alibaba 2023.0.1.0 等生态版本；所有第三方依赖在 dependencyManagement 中集中声明，子模块按需引用而不重复指定版本。
-- 使用 spring-boot-maven-plugin 打包为可执行 JAR，并排除 Lombok 编译期依赖；maven-compiler-plugin 锁定 source/target=21、编码 UTF-8。
-- 子模块的 version 字段均写死为 1.0.0-SNAPSHOT，未使用 ${project.version} 引用父 POM 版本，导致父子版本耦合但无法自动联动更新。
+本项目采用 Maven 多模块聚合工程，以 Spring Boot 3.3.0 + Spring Cloud 2023.0.2 为基座，通过父 POM 统一管理所有子模块的依赖版本与构建插件。
 
-模块依赖边界：
-- beast-common 不依赖任何业务模块，仅提供通用响应体 R.java、全局异常处理、MyBatis-Plus 基类、雪花 ID/密码工具以及各下游服务的 Feign Client 及 Fallback 实现，被其余业务模块直接依赖。
-- 网关 beast-gateway 依赖 Nacos Discovery、Sentinel、LoadBalancer、Sa-Token Reactor 版与 Redis，承担鉴权与熔断职责。
-- 业务服务模块（user/class/pet/task/story/ai/auth）均依赖 beast-common + Nacos 注册/配置 + Sentinel，部分模块额外引入 MyBatis-Plus、Sa-Token、Actuator+Prometheus 等能力。
+### 1. 核心系统/工具
+- 构建工具: Maven（无 Makefile、Dockerfile、CI 流水线等外部构建脚本）
+- 打包方式: spring-boot-maven-plugin 将每个微服务独立打包为可执行 JAR
+- Java 版本: 统一使用 Java 21（source/target 均设为 21）
+- 编码: UTF-8
 
-当前缺失的构建环节：
-- 仓库中未发现 Dockerfile、docker-compose、CI/CD 流水线（GitHub Actions / GitLab CI / Jenkinsfile）、Makefile 或自定义构建脚本，因此不存在容器化打包与自动化发布流程。
-- 未启用 maven-enforcer-plugin、maven-checkstyle-plugin、jacoco 等质量与合规插件，也未配置多环境 profile（dev/test/prod）。
+### 2. 关键文件与结构
+- 根 POM (pom.xml): 定义 packaging=pom 作为聚合器，声明 9 个子模块（beast-common、beast-gateway、beast-auth、beast-user、beast-class、beast-pet、beast-task、beast-story、beast-ai），并通过 dependencyManagement 集中锁定第三方依赖版本。
+- 各业务模块 POM: 仅继承父 POM，不重复声明版本号，直接引用被管理的依赖坐标。
 
-开发者应遵循的规则：
-- 新增微服务时，在根 pom.xml 的 modules 中注册模块，并在 dependencyManagement 中声明其 artifactId 以便其他模块以 ${project.version} 引用。
-- 所有第三方依赖应在父 POM 的 properties 与 dependencyManagement 中统一定义，子模块只写 groupId/artifactId，禁止硬编码版本号。
-- 保持 beast-common 无业务耦合，跨服务契约（Feign Client、DTO、枚举）应放在该模块下维护。
-- 如需引入新中间件（如 Seata、SkyWalking、XXL-Job），先在父 POM 的 properties 中声明版本并在 dependencyManagement 中管理，再在需要它的子模块中引入对应 starter。
+### 3. 架构与约定
+- 依赖版本集中管控: 所有公共依赖（Spring Cloud、Spring Cloud Alibaba、MyBatis-Plus、Sa-Token、Druid、Redisson、XXL-Job、Seata、SkyWalking、Lombok 等）均在根 POM 的 properties 中声明变量，并在 dependencyManagement 中引入 BOM 或显式版本，子模块无需指定 version。
+- 模块间依赖: 业务模块通过 dependencyManagement 声明对 beast-common 及其他兄弟模块的依赖，确保同一仓库内模块版本一致（统一 ${project.version}）。
+- 构建插件统一配置:
+  - maven-compiler-plugin 固定 source/target=21、encoding=UTF-8
+  - spring-boot-maven-plugin 排除 Lombok 避免打入最终包
+- 测试依赖: 仅在根 POM 声明 spring-boot-starter-test，子模块按需引入
+
+### 4. 开发者应遵循的规则
+1. 新增依赖时必须在根 POM 的 properties 和 dependencyManagement 中声明，子模块只写 groupId/artifactId，禁止在子模块中写 version。
+2. 新增业务模块时需在根 POM 的 modules 中注册，并可在 dependencyManagement 中声明其对外依赖坐标。
+3. 不要在各子模块中覆盖编译插件配置，保持 Java 21 + UTF-8 的一致性。
+4. 当前仓库未包含 Dockerfile、CI 流水线、Makefile 等部署脚本；如需容器化或 CI，应在仓库根目录新增对应文件并纳入版本控制。
+5. 发布流程: 修改根 POM 的 version 后，所有子模块同步变更，再执行 mvn clean install 完成全量构建与本地安装。

@@ -1,25 +1,100 @@
-本仓库采用 Spring Boot 默认集成的 SLF4J + Logback 作为日志框架，通过 Lombok 的 `@Slf4j` 注解在各模块 Service/Controller 中注入 `log` 实例进行输出。整体为最简配置，未引入独立日志组件或自定义 Appender。
+## 日志系统概述
 
-**核心实现与约定**
-- 日志门面：统一使用 `lombok.extern.slf4j.Slf4j`，类上标注 `@Slf4j` 后直接调用 `log.info/warn/error/debug`。
-- 全局异常集中记录：`beast-common` 中的 `GlobalExceptionHandler` 对业务异常、参数校验异常、非法参数及兜底系统异常均通过 `log.error` 输出，并附带错误码/消息/堆栈。
-- 关键业务事件打点：各微服务在重要状态变更处插入 `log.info`，如任务完成（`TaskServiceImpl`）、神兽进化（`BeastServiceImpl`），并以 key=value 形式携带上下文字段（studentId、taskId、beastId 等）便于检索。
-- 外部调用失败告警：AI 服务在 LLM 请求失败时以 `log.error` 记录异常信息（`AiServiceImpl`）。
+CampusBeast 微服务聚合工程采用基于 Lombok @Slf4j 注解和 SLF4J API 的轻量级日志体系，通过 Spring Boot 默认的 Logback 实现进行日志输出。
 
-**日志级别策略**
-- 生产默认根级别未在代码中显式设置，由各模块 `application.yml` 覆盖；目前所有服务均在各自 `application.yml` 中将 `com.campusbeast` 包设为 `DEBUG`，便于开发调试。
-- 异常路径统一走 `error`，业务过程性记录走 `info`，未发现 `warn/debug` 的广泛使用。
+## 技术栈与依赖
 
-**结构化字段**
-- 日志格式遵循 Spring Boot 默认 PatternLayout（含时间戳、线程、级别、logger 名、消息），未自定义 `%X/MDC` 链路追踪字段，也未将 traceId/correlationId 注入到日志上下文中。
-- 业务关键字段以模板字符串拼接方式嵌入消息体（如 `"任务完成: studentTaskId={}, taskId={}, studentId={}"`），属于半结构化文本而非 JSON 对象。
+- **日志框架**: SLF4J (Simple Logging Facade for Java)
+- **具体实现**: Logback (Spring Boot 默认集成)
+- **注解支持**: Lombok @Slf4j 自动生成 logger 实例
+- **版本管理**: 通过 Spring Boot Parent 统一管理，无需显式声明依赖
 
-**配置位置**
-- 每个微服务模块的 `src/main/resources/application.yml` 内均有独立的 `logging.level.com.campusbeast=DEBUG` 片段，未见统一的 `logback-spring.xml` 或 Nacos 远程日志配置。
+## 核心架构设计
 
-**开发者应遵循的规则**
-1. 需要打印日志的类直接使用 `@Slf4j` 注解，不要自行声明 Logger 实例。
-2. 异常一律用 `log.error`，并在消息中带上可定位的关键 ID（用户/任务/神兽等）。
-3. 关键业务流程节点使用 `log.info` 记录，避免在循环或高频路径中使用 `debug`。
-4. 如需调整输出级别，修改对应模块 `application.yml` 中 `logging.level.com.campusbeast` 即可。
-5. 当前未启用 MDC/traceId，跨服务链路排查需依赖业务 ID 关联日志。
+### 1. 统一日志注解模式
+所有需要日志记录的类使用 `@Slf4j` 注解，由 Lombok 在编译时生成对应的 logger 实例：
+```java
+@Slf4j
+@Service
+public class BeastServiceImpl {
+    public void evolve(Long beastId) {
+        log.info("神兽进化: beastId={}, species={}", beastId, species);
+    }
+}
+```
+
+### 2. 全局异常处理日志
+在 `beast-common` 模块中定义了统一的异常处理器 `GlobalExceptionHandler`，集中记录各类异常信息：
+- 业务异常：记录错误码和消息
+- 参数校验异常：收集字段验证错误信息
+- 非法参数异常：记录参数详情
+- 系统异常：记录完整堆栈信息
+
+### 3. 结构化日志格式
+项目采用键值对格式的结构化日志，便于日志分析和检索：
+- 关键业务操作：`log.info("神兽进化: beastId={}, species={}, stage={}->{}", ...)`
+- 错误信息：`log.error("AI故事生成失败: {}", e.getMessage())`
+- 调试信息：`log.debug("排行榜更新: classId={}, score={}", ...)`
+
+## 日志级别策略
+
+### 各模块配置差异
+不同微服务根据功能特点配置不同的日志级别：
+
+- **业务服务** (beast-pet, beast-user, beast-class 等): `com.campusbeast: DEBUG`
+- **网关服务** (beast-gateway): `org.springframework.cloud.gateway: DEBUG`
+- **认证服务** (beast-auth): `com.campusbeast: DEBUG`
+
+### 日志级别使用规范
+- **DEBUG**: 详细的调试信息，如排行榜计算、状态检查
+- **INFO**: 重要的业务流程节点，如用户登录、任务完成、神兽进化
+- **WARN**: 可恢复的异常情况，如外部服务调用失败降级
+- **ERROR**: 严重错误，如数据库连接失败、业务逻辑异常
+
+## 关键文件与位置
+
+### 核心配置文件
+- `beast-*/src/main/resources/application.yml`: 各模块日志级别配置
+- `beast-common/src/main/java/com/campusbeast/common/exception/GlobalExceptionHandler.java`: 全局异常日志处理
+
+### 典型使用示例
+- `beast-pet/service/impl/BeastServiceImpl.java`: 业务日志记录
+- `beast-task/service/impl/ClassTaskServiceImpl.java`: 任务处理日志
+- `beast-story/service/impl/DailyStoryServiceImpl.java`: AI服务调用日志
+
+## 开发规范与建议
+
+### 1. 日志内容规范
+- 使用占位符 `{}` 而非字符串拼接，提升性能
+- 包含关键业务标识（如 userId、taskId、beastId）
+- 错误日志必须包含完整的异常堆栈
+- 避免记录敏感信息（密码、token、身份证号等）
+
+### 2. 日志级别选择
+- 正常业务流程使用 INFO 级别
+- 临时调试信息使用 DEBUG 级别
+- 潜在问题或降级处理使用 WARN 级别
+- 系统错误或异常使用 ERROR 级别
+
+### 3. 性能考虑
+- 生产环境建议将日志级别调整为 INFO 或更高
+- 避免在高频调用的方法中使用 DEBUG 日志
+- 大对象序列化前检查日志级别，避免不必要的性能开销
+
+## 监控与运维
+
+### 健康检查集成
+通过 Spring Boot Actuator 暴露健康检查端点，结合日志系统进行服务监控：
+```yaml
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+```
+
+### 分布式追踪集成
+项目集成了 Apache SkyWalking APM 工具包，支持链路追踪和性能监控，可与日志系统配合使用进行问题定位。

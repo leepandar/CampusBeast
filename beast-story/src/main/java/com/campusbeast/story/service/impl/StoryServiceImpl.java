@@ -2,7 +2,7 @@ package com.campusbeast.story.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.campusbeast.common.feign.AiFeignClient;
+import com.campusbeast.api.feign.AiFeignClient;
 import com.campusbeast.common.response.R;
 import com.campusbeast.story.entity.StoryChapter;
 import com.campusbeast.story.entity.StoryInteraction;

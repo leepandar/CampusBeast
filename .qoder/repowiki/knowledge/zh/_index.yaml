@@ -3,11 +3,11 @@ schema_version: 1
 locale: zh-CN
 branch: main
 nodes_managed: true
-exported_at: "2026-07-08T11:05:29Z"
+exported_at: "2026-07-09T06:18:06Z"
 modules:
     "":
-        dir_name: CampusBeast 校园神兽微服务聚合工程
-        title: CampusBeast 校园神兽微服务聚合工程
+        dir_name: CampusBeast 校园神兽多微服务聚合工程
+        title: CampusBeast 校园神兽多微服务聚合工程
         scope:
             - README.md
             - pom.xml
@@ -137,6 +137,12 @@ modules:
             - beast_story
             - beast_task
             - beast_user
+            - build_system
+            - configuration_system
+            - dependency_management
+            - error_handling
+            - frontend_style
+            - logging_system
         depends_on: []
         related_to: []
     beast_ai:

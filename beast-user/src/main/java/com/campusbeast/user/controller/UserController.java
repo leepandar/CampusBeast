@@ -39,11 +39,25 @@ public class UserController {
         if (user == null) {
             throw new BusinessException(404, "用户不存在");
         }
+        user.setPassword(null);
         return R.success(user);
     }
 
     @GetMapping("/username/{username}")
     public R<User> getByUsername(@PathVariable String username) {
+        User user = userService.getByUsername(username);
+        if (user == null) {
+            throw new BusinessException(404, "用户不存在");
+        }
+        user.setPassword(null);
+        return R.success(user);
+    }
+
+    /**
+     * 内部接口：返回包含密码的用户信息（仅服务间调用）
+     */
+    @GetMapping("/internal/username/{username}")
+    public R<User> internalGetByUsername(@PathVariable String username) {
         User user = userService.getByUsername(username);
         if (user == null) {
             throw new BusinessException(404, "用户不存在");

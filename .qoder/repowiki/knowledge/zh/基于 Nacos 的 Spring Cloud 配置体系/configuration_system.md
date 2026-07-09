@@ -1,24 +1,23 @@
-## 系统概览
-本仓库采用 Spring Cloud Alibaba + Nacos 的微服务架构，配置体系由 **本地 application.yml**（开发期默认值）与 **Nacos 配置中心**（运行时覆盖）两层组成，通过 `bootstrap.yml` 在应用启动早期拉取远程配置。
+## 系统概述
+CampusBeast 采用 Spring Cloud Alibaba + Nacos 作为统一的配置中心与服务发现平台，所有微服务通过 bootstrap.yml 在启动早期连接 Nacos Config，再加载远端 application.yml 完成运行时配置。
 
-## 加载顺序与分层
-1. **bootstrap.yml**：每个模块 `src/main/resources/bootstrap.yml` 固定包含 `spring.application.name`、`spring.cloud.nacos.config.server-addr`、`namespace=campus-beast`、`group=DEFAULT_GROUP`、`file-extension=yml`。Spring Boot 启动时优先加载该文件，从而先连接 Nacos 获取远程配置。
-2. **application.yml**：各模块本地配置文件提供端口、数据源、Redis、Sa-Token、Sentinel、Actuator、日志等默认值，作为 Nacos 未覆盖时的兜底。
-3. **Nacos 配置项**：按 `beast-{service}.yml` 命名规则发布到 `campus-beast` 命名空间下，用于覆盖数据库地址、密码、第三方 API Key 等环境相关参数。
-4. **环境变量 / JVM 参数**：未被显式声明，当前所有敏感信息均硬编码在本地 `application.yml` 中（如 MySQL root/password），尚未接入 Nacos Secret 或外部密钥管理。
+## 核心架构与约定
+- 双文件分层：每个模块同时提供 bootstrap.yml（仅含 spring.application.name、nacos.config.server-addr/namespace/group/file-extension）和 application.yml（业务端口、数据源、Redis、MyBatis-Plus、Sa-Token、Sentinel、Actuator 等）。
+- 命名空间隔离：所有服务统一使用 namespace: campus-beast，配合 group: DEFAULT_GROUP 实现环境级隔离。
+- 动态刷新：Nacos 侧修改配置后，服务无需重启即可生效；当前代码未显式使用 @RefreshScope，但 Nacos 客户端默认支持热更新。
+- 配置读取方式：除 AI 模块通过 @ConfigurationProperties(prefix = "ai") 绑定到强类型 Bean 外，其余服务直接依赖 Spring Boot 原生属性注入（如 server.port、spring.datasource.*、sa-token.*、sentinel.transport.*、management.*、logging.level.*）。
+- 网关集中路由：beast-gateway/application.yml 内集中定义各业务服务的 routes 规则，并通过 StripPrefix=1 剥离 /api 前缀转发至下游。
+- 健康检查与监控：所有服务开启 management.endpoints.web.exposure.include=* 并暴露 /actuator/health，便于编排层探测存活状态。
 
-## 关键约定与模式
-- **统一命名空间**：所有服务共享 `namespace=campus-beast`，避免多环境隔离。
-- **统一 Group**：`group=DEFAULT_GROUP`，暂未按业务域拆分 Group。
-- **统一扩展名**：`file-extension=yml`，禁止混用 properties/yaml。
-- **配置类绑定**：仅 AI 服务使用 `@ConfigurationProperties(prefix = "ai")` 将 `ai.apiKey/apiUrl/model/maxTokens/temperature` 绑定为强类型 Bean；其余配置均以原生 `spring.*` 前缀形式直接生效。
-- **网关路由集中化**：`beast-gateway/application.yml` 内以 `spring.cloud.gateway.routes[*]` 声明全部下游路由，并统一挂载 Sentinel 降级过滤器与 `StripPrefix=1`。
-- **鉴权配置复用**：Sa-Token 的 `token-name`、`timeout`、`is-read-header` 等参数在各模块 `application.yml` 中重复声明，未抽取公共配置项。
-- **MyBatis-Plus 全局策略**：逻辑删除字段 `deleted`、驼峰映射、时间戳填充等通过 `mybatis-plus.global-config.db-config.*` 及 `MyBatisPlusMetaHandler` 组件统一注入，不依赖外部配置。
+## 关键文件清单
+- 各模块 src/main/resources/bootstrap.yml：Nacos Config 连接信息
+- 各模块 src/main/resources/application.yml：本地运行时的完整配置（数据库、Redis、Sa-Token、Sentinel、日志级别等）
+- beast-ai/src/main/java/com/campusbeast/ai/config/AiConfig.java：AI 外部 API 密钥、模型、温度等参数通过 @ConfigurationProperties 强类型绑定
+- beast-gateway/src/main/resources/application.yml：全局路由表、Sentinel dashboard 地址、Sa-Token 全局策略
 
 ## 开发者规范
-- 新增微服务必须提供 `bootstrap.yml`，且 `spring.application.name` 与 Nacos 中发布的配置文件名保持一致。
-- 生产环境敏感信息（数据库密码、Redis 密码、AI API Key）应迁移至 Nacos 配置中心或 KMS，不得留在本地 `application.yml`。
-- 如需新增可配置属性，优先使用 `@ConfigurationProperties` 强类型绑定，并在对应模块的 `application.yml` 中给出默认值。
-- 网关新增路由时，同步在 `beast-gateway/application.yml` 的 `routes` 列表中添加条目，保持路径前缀 `/api/{service}/**` 的一致性。
-- 若需跨模块共享配置，可在 Nacos 中以 `shared-${env}.yml` 形式发布并通过 `spring.cloud.nacos.config.shared-configs` 引用（当前仓库尚未启用此能力）。
+1. 新增微服务时：复制任意模块的 bootstrap.yml 模板，仅修改 spring.application.name；将业务配置放入 application.yml。
+2. 敏感信息：数据库密码、Redis 密码、AI apiKey 等应优先放在 Nacos 配置中心，避免硬编码进仓库中的 application.yml。
+3. 命名空间：保持 namespace: campus-beast 不变，如需多环境（dev/test/prod）应在 Nacos 中按 namespace 划分，而非在代码里切换。
+4. 配置热更新：若需对自定义属性做运行时刷新，请在对应 @ConfigurationProperties Bean 上添加 @RefreshScope。
+5. 网关路由：新增服务需在 beast-gateway/application.yml 的 spring.cloud.gateway.routes 中添加对应条目，并遵循 /api/{service}/** 路径约定。

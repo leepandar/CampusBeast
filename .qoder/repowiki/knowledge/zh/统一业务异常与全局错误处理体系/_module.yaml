@@ -6,6 +6,7 @@ source_files:
     - beast-common/src/main/java/com/campusbeast/common/exception/BusinessException.java
     - beast-common/src/main/java/com/campusbeast/common/exception/GlobalExceptionHandler.java
     - beast-common/src/main/java/com/campusbeast/common/response/R.java
+    - beast-gateway/src/main/java/com/campusbeast/gateway/controller/FallbackController.java
     - beast-common/src/main/java/com/campusbeast/common/feign/AiFeignClientFallback.java
 depends_on: []
 related_to: []

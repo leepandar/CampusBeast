@@ -19,7 +19,7 @@
     <dependencies>
         <dependency>
             <groupId>com.campusbeast</groupId>
-            <artifactId>beast-common</artifactId>
+            <artifactId>beast-common-core</artifactId>
         </dependency>
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
@@ -50,5 +50,14 @@
             <artifactId>micrometer-registry-prometheus</artifactId>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

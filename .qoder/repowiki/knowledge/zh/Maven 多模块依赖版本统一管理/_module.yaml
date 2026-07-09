@@ -6,6 +6,5 @@ source_files:
     - pom.xml
     - beast-common/pom.xml
     - beast-gateway/pom.xml
-    - beast-auth/pom.xml
 depends_on: []
 related_to: []

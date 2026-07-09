@@ -35,6 +35,7 @@
 
     <modules>
         <module>beast-common</module>
+        <module>beast-api</module>
         <module>beast-gateway</module>
         <module>beast-auth</module>
         <module>beast-user</module>
@@ -64,7 +65,37 @@
 
             <dependency>
                 <groupId>com.campusbeast</groupId>
-                <artifactId>beast-common</artifactId>
+                <artifactId>beast-common-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.campusbeast</groupId>
+                <artifactId>beast-common-mybatis</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.campusbeast</groupId>
+                <artifactId>beast-common-feign</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.campusbeast</groupId>
+                <artifactId>beast-common-redis</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.campusbeast</groupId>
+                <artifactId>beast-common-log</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.campusbeast</groupId>
+                <artifactId>beast-common-sms</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.campusbeast</groupId>
+                <artifactId>beast-api</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -171,19 +202,23 @@
     </dependencies>
 
     <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <configuration>
+                        <excludes>
+                            <exclude>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                            </exclude>
+                        </excludes>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-                <configuration>
-                    <excludes>
-                        <exclude>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                        </exclude>
-                    </excludes>
-                </configuration>
-            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

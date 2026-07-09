@@ -2,7 +2,6 @@ package com.campusbeast.ai.service.impl;
 
 import com.campusbeast.ai.config.AiConfig;
 import com.campusbeast.ai.service.AiService;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
