@@ -2,6 +2,7 @@ package com.campusbeast.pet.service.impl;
 
 import com.campusbeast.pet.service.RankService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Service;
 
@@ -17,8 +18,10 @@ public class RankServiceImpl implements RankService {
     private static final String SCHOOL_RANK_DETAIL_KEY = "rank:school:detail:";
 
     private final ZSetOperations<String, String> zSetOperations;
+    private final StringRedisTemplate redisTemplate;
 
-    public RankServiceImpl(org.springframework.data.redis.core.StringRedisTemplate redisTemplate) {
+    public RankServiceImpl(StringRedisTemplate redisTemplate) {
+        this.redisTemplate = redisTemplate;
         this.zSetOperations = redisTemplate.opsForZSet();
     }
 
@@ -38,12 +41,7 @@ public class RankServiceImpl implements RankService {
         detail.put("score", String.valueOf(score));
 
         // 用 Hash 存储详情
-        org.springframework.data.redis.core.StringRedisTemplate template =
-                (org.springframework.data.redis.core.StringRedisTemplate)
-                        zSetOperations.getOperations();
-        if (template != null) {
-            template.opsForHash().putAll(RANK_DETAIL_KEY + classId, detail);
-        }
+        redisTemplate.opsForHash().putAll(RANK_DETAIL_KEY + classId, detail);
 
         log.debug("排行榜更新: classId={}, score={}", classId, score);
     }
@@ -57,10 +55,6 @@ public class RankServiceImpl implements RankService {
             return rankList;
         }
 
-        org.springframework.data.redis.core.StringRedisTemplate template =
-                (org.springframework.data.redis.core.StringRedisTemplate)
-                        zSetOperations.getOperations();
-
         int rank = 1;
         for (ZSetOperations.TypedTuple<String> tuple : tuples) {
             String classIdStr = tuple.getValue();
@@ -73,11 +67,9 @@ public class RankServiceImpl implements RankService {
             item.put("score", score != null ? score.longValue() : 0);
 
             // 获取详情
-            if (template != null) {
-                Map<Object, Object> detail = template.opsForHash().entries(RANK_DETAIL_KEY + classIdStr);
-                item.put("beastName", detail.getOrDefault("beastName", ""));
-                item.put("level", detail.getOrDefault("level", "1"));
-            }
+            Map<Object, Object> detail = redisTemplate.opsForHash().entries(RANK_DETAIL_KEY + classIdStr);
+            item.put("beastName", detail.getOrDefault("beastName", ""));
+            item.put("level", detail.getOrDefault("level", "1"));
 
             rankList.add(item);
         }
@@ -100,14 +92,9 @@ public class RankServiceImpl implements RankService {
         result.put("score", score.longValue());
         result.put("rank", rank != null ? rank + 1 : 0);
 
-        org.springframework.data.redis.core.StringRedisTemplate template =
-                (org.springframework.data.redis.core.StringRedisTemplate)
-                        zSetOperations.getOperations();
-        if (template != null) {
-            Map<Object, Object> detail = template.opsForHash().entries(RANK_DETAIL_KEY + classId);
-            result.put("beastName", detail.getOrDefault("beastName", ""));
-            result.put("level", detail.getOrDefault("level", "1"));
-        }
+        Map<Object, Object> detail = redisTemplate.opsForHash().entries(RANK_DETAIL_KEY + classId);
+        result.put("beastName", detail.getOrDefault("beastName", ""));
+        result.put("level", detail.getOrDefault("level", "1"));
 
         return result;
     }
@@ -121,12 +108,7 @@ public class RankServiceImpl implements RankService {
         detail.put("schoolName", schoolName);
         detail.put("totalScore", String.valueOf(totalScore));
 
-        org.springframework.data.redis.core.StringRedisTemplate template =
-                (org.springframework.data.redis.core.StringRedisTemplate)
-                        zSetOperations.getOperations();
-        if (template != null) {
-            template.opsForHash().putAll(SCHOOL_RANK_DETAIL_KEY + schoolId, detail);
-        }
+        redisTemplate.opsForHash().putAll(SCHOOL_RANK_DETAIL_KEY + schoolId, detail);
 
         log.debug("学校排行榜更新: schoolId={}, score={}", schoolId, totalScore);
     }
@@ -140,10 +122,6 @@ public class RankServiceImpl implements RankService {
             return rankList;
         }
 
-        org.springframework.data.redis.core.StringRedisTemplate template =
-                (org.springframework.data.redis.core.StringRedisTemplate)
-                        zSetOperations.getOperations();
-
         int rank = 1;
         for (ZSetOperations.TypedTuple<String> tuple : tuples) {
             String schoolIdStr = tuple.getValue();
@@ -155,10 +133,8 @@ public class RankServiceImpl implements RankService {
             item.put("schoolId", Long.parseLong(schoolIdStr));
             item.put("totalScore", score != null ? score.longValue() : 0);
 
-            if (template != null) {
-                Map<Object, Object> detail = template.opsForHash().entries(SCHOOL_RANK_DETAIL_KEY + schoolIdStr);
-                item.put("schoolName", detail.getOrDefault("schoolName", ""));
-            }
+            Map<Object, Object> detail = redisTemplate.opsForHash().entries(SCHOOL_RANK_DETAIL_KEY + schoolIdStr);
+            item.put("schoolName", detail.getOrDefault("schoolName", ""));
 
             rankList.add(item);
         }
@@ -181,13 +157,8 @@ public class RankServiceImpl implements RankService {
         result.put("totalScore", score.longValue());
         result.put("rank", rank != null ? rank + 1 : 0);
 
-        org.springframework.data.redis.core.StringRedisTemplate template =
-                (org.springframework.data.redis.core.StringRedisTemplate)
-                        zSetOperations.getOperations();
-        if (template != null) {
-            Map<Object, Object> detail = template.opsForHash().entries(SCHOOL_RANK_DETAIL_KEY + schoolId);
-            result.put("schoolName", detail.getOrDefault("schoolName", ""));
-        }
+        Map<Object, Object> detail = redisTemplate.opsForHash().entries(SCHOOL_RANK_DETAIL_KEY + schoolId);
+        result.put("schoolName", detail.getOrDefault("schoolName", ""));
 
         return result;
     }

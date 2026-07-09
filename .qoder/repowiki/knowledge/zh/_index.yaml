@@ -3,11 +3,11 @@ schema_version: 1
 locale: zh-CN
 branch: main
 nodes_managed: true
-exported_at: "2026-07-08T09:45:18Z"
+exported_at: "2026-07-08T11:05:29Z"
 modules:
     "":
-        dir_name: CampusBeast 神兽校园微服务聚合工程
-        title: CampusBeast 神兽校园微服务聚合工程
+        dir_name: CampusBeast 校园神兽微服务聚合工程
+        title: CampusBeast 校园神兽微服务聚合工程
         scope:
             - README.md
             - pom.xml
@@ -150,8 +150,8 @@ modules:
         related_to:
             - path: beast_story
     beast_auth:
-        dir_name: 认证服务（beast-auth）
-        title: 认证服务（beast-auth）
+        dir_name: 认证与鉴权微服务（beast-auth）
+        title: 认证与鉴权微服务（beast-auth）
         scope:
             - beast-auth/
         source_files: []
@@ -161,18 +161,19 @@ modules:
             - path: beast_gateway
             - path: beast_user
     beast_class:
-        dir_name: 班级模块（学校_年级_班级_学生管理）
-        title: 班级模块（学校/年级/班级/学生管理）
+        dir_name: 班级与学校管理微服务（beast-class）
+        title: 班级与学校管理微服务（beast-class）
         scope:
             - beast-class/
         source_files: []
         children: []
         depends_on: []
         related_to:
+            - path: beast_gateway
             - path: beast_task
     beast_common:
-        dir_name: 公共基础依赖与跨服务契约（beast-common）
-        title: 公共基础依赖与跨服务契约（beast-common）
+        dir_name: 微服务通用能力聚合模块
+        title: 微服务通用能力聚合模块
         scope:
             - beast-common/
         source_files: []
@@ -180,8 +181,8 @@ modules:
         depends_on: []
         related_to: []
     beast_gateway:
-        dir_name: CampusBeast API 网关（beast-gateway）
-        title: CampusBeast API 网关（beast-gateway）
+        dir_name: 统一 API 网关（beast-gateway）
+        title: 统一 API 网关（beast-gateway）
         scope:
             - beast-gateway/
         source_files: []
@@ -189,19 +190,26 @@ modules:
         depends_on: []
         related_to:
             - path: beast_auth
+            - path: beast_class
+            - path: beast_pet
+            - path: beast_story
+            - path: beast_task
+            - path: beast_user
     beast_pet:
-        dir_name: 神兽宠物服务（beast-pet）
-        title: 神兽宠物服务（beast-pet）
+        dir_name: 神兽宠物业务服务（beast-pet）
+        title: 神兽宠物业务服务（beast-pet）
         scope:
             - beast-pet/
         source_files: []
         children: []
         depends_on: []
         related_to:
+            - path: beast_gateway
+            - path: beast_story
             - path: beast_task
     beast_story:
-        dir_name: 剧情（AI 故事）微服务
-        title: 剧情（AI 故事）微服务
+        dir_name: 神兽成长故事剧情服务
+        title: 神兽成长故事剧情服务
         scope:
             - beast-story/
         source_files: []
@@ -209,6 +217,8 @@ modules:
         depends_on: []
         related_to:
             - path: beast_ai
+            - path: beast_gateway
+            - path: beast_pet
     beast_task:
         dir_name: 任务系统微服务（beast-task）
         title: 任务系统微服务（beast-task）
@@ -219,10 +229,11 @@ modules:
         depends_on: []
         related_to:
             - path: beast_class
+            - path: beast_gateway
             - path: beast_pet
     beast_user:
-        dir_name: 用户服务模块（beast-user）
-        title: 用户服务模块（beast-user）
+        dir_name: 用户与成就微服务（beast-user）
+        title: 用户与成就微服务（beast-user）
         scope:
             - beast-user/
         source_files: []
@@ -230,6 +241,7 @@ modules:
         depends_on: []
         related_to:
             - path: beast_auth
+            - path: beast_gateway
     build_system:
         dir_name: Maven 多模块聚合构建体系
         title: Maven 多模块聚合构建体系
