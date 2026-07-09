@@ -3,11 +3,11 @@ schema_version: 1
 locale: zh-CN
 branch: main
 nodes_managed: true
-exported_at: "2026-07-09T06:18:06Z"
+exported_at: "2026-07-09T09:13:14Z"
 modules:
     "":
-        dir_name: CampusBeast 校园神兽多微服务聚合工程
-        title: CampusBeast 校园神兽多微服务聚合工程
+        dir_name: CampusBeast 校园神兽 Spring Cloud Alibaba 微服务聚合工程
+        title: CampusBeast 校园神兽 Spring Cloud Alibaba 微服务聚合工程
         scope:
             - README.md
             - pom.xml
@@ -154,6 +154,8 @@ modules:
         children: []
         depends_on: []
         related_to:
+            - path: beast_common
+            - path: beast_gateway
             - path: beast_story
     beast_auth:
         dir_name: 认证与鉴权微服务（beast-auth）
@@ -164,6 +166,7 @@ modules:
         children: []
         depends_on: []
         related_to:
+            - path: beast_common
             - path: beast_gateway
             - path: beast_user
     beast_class:
@@ -176,16 +179,19 @@ modules:
         depends_on: []
         related_to:
             - path: beast_gateway
-            - path: beast_task
     beast_common:
-        dir_name: 微服务通用能力聚合模块
-        title: 微服务通用能力聚合模块
+        dir_name: beast-common 公共能力聚合模块
+        title: beast-common 公共能力聚合模块
         scope:
             - beast-common/
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: beast_ai
+            - path: beast_auth
+            - path: beast_story
+            - path: beast_task
     beast_gateway:
         dir_name: 统一 API 网关（beast-gateway）
         title: 统一 API 网关（beast-gateway）
@@ -195,10 +201,10 @@ modules:
         children: []
         depends_on: []
         related_to:
+            - path: beast_ai
             - path: beast_auth
             - path: beast_class
             - path: beast_pet
-            - path: beast_story
             - path: beast_task
             - path: beast_user
     beast_pet:
@@ -223,7 +229,7 @@ modules:
         depends_on: []
         related_to:
             - path: beast_ai
-            - path: beast_gateway
+            - path: beast_common
             - path: beast_pet
     beast_task:
         dir_name: 任务系统微服务（beast-task）
@@ -234,7 +240,7 @@ modules:
         children: []
         depends_on: []
         related_to:
-            - path: beast_class
+            - path: beast_common
             - path: beast_gateway
             - path: beast_pet
     beast_user:

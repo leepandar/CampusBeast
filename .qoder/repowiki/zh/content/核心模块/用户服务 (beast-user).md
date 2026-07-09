@@ -2,21 +2,26 @@
 
 <cite>
 **本文引用的文件**   
-- [User.java](file://beast-user/src/main/java/com/campusbeast/user/entity/User.java)
-- [Role.java](file://beast-user/src/main/java/com/campusbeast/user/entity/Role.java)
-- [UserRole.java](file://beast-user/src/main/java/com/campusbeast/user/entity/UserRole.java)
+- [UserController.java](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java)
 - [UserService.java](file://beast-user/src/main/java/com/campusbeast/user/service/UserService.java)
 - [UserServiceImpl.java](file://beast-user/src/main/java/com/campusbeast/user/service/impl/UserServiceImpl.java)
-- [UserController.java](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java)
 - [UserMapper.java](file://beast-user/src/main/java/com/campusbeast/user/mapper/UserMapper.java)
 - [BaseEntity.java](file://beast-common/src/main/java/com/campusbeast/common/entity/BaseEntity.java)
 - [PasswordUtil.java](file://beast-common/src/main/java/com/campusbeast/common/util/PasswordUtil.java)
 - [R.java](file://beast-common/src/main/java/com/campusbeast/common/response/R.java)
 - [BusinessException.java](file://beast-common/src/main/java/com/campusbeast/common/exception/BusinessException.java)
-- [MyBatisPlusConfig.java](file://beast-user/src/main/java/com/campusbeast/user/config/MyBatisPlusConfig.java)
 - [AuthController.java](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java)
+- [UserFeignClient.java](file://beast-api/src/main/java/com/campusbeast/api/feign/UserFeignClient.java)
+- [UserFeignClientFallback.java](file://beast-api/src/main/java/com/campusbeast/api/feign/UserFeignClientFallback.java)
 - [init.sql](file://sql/init.sql)
 </cite>
+
+## 更新摘要
+**变更内容**   
+- 增强了用户服务的安全机制，在公开API中显式隐藏敏感信息
+- 新增了内部接口端点用于服务间安全调用
+- 完善了认证流程中的密码验证逻辑
+- 优化了数据脱敏处理策略
 
 ## 目录
 1. [简介](#简介)
@@ -67,13 +72,10 @@ UC --> PU
 ```
 
 图表来源
-- [UserController.java:1-119](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L1-L119)
+- [UserController.java:1-151](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L1-L151)
 - [UserService.java:1-10](file://beast-user/src/main/java/com/campusbeast/user/service/UserService.java#L1-L10)
 - [UserServiceImpl.java:1-21](file://beast-user/src/main/java/com/campusbeast/user/service/impl/UserServiceImpl.java#L1-L21)
 - [UserMapper.java:1-10](file://beast-user/src/main/java/com/campusbeast/user/mapper/UserMapper.java#L1-L10)
-- [User.java:1-27](file://beast-user/src/main/java/com/campusbeast/user/entity/User.java#L1-L27)
-- [Role.java:1-17](file://beast-user/src/main/java/com/campusbeast/user/entity/Role.java#L1-L17)
-- [UserRole.java:1-17](file://beast-user/src/main/java/com/campusbeast/user/entity/UserRole.java#L1-L17)
 - [BaseEntity.java:1-30](file://beast-common/src/main/java/com/campusbeast/common/entity/BaseEntity.java#L1-L30)
 - [PasswordUtil.java:1-17](file://beast-common/src/main/java/com/campusbeast/common/util/PasswordUtil.java#L1-L17)
 - [R.java:1-60](file://beast-common/src/main/java/com/campusbeast/common/response/R.java#L1-L60)
@@ -89,7 +91,7 @@ UC --> PU
   - UserRole：用户与角色的多对多中间表
 - 服务与控制器
   - UserService / UserServiceImpl：提供按用户名查询等扩展方法
-  - UserController：提供分页列表、按 ID/用户名查询、创建、更新、删除等接口
+  - UserController：提供分页列表、按 ID/用户名查询、创建、更新、删除等接口，包含安全增强的数据脱敏机制
 - 公共能力
   - BaseEntity：统一主键、时间戳、逻辑删除、乐观锁字段
   - PasswordUtil：BCrypt 加解密校验
@@ -97,19 +99,16 @@ UC --> PU
   - BusinessException：业务异常封装
 
 章节来源
-- [User.java:1-27](file://beast-user/src/main/java/com/campusbeast/user/entity/User.java#L1-L27)
-- [Role.java:1-17](file://beast-user/src/main/java/com/campusbeast/user/entity/Role.java#L1-L17)
-- [UserRole.java:1-17](file://beast-user/src/main/java/com/campusbeast/user/entity/UserRole.java#L1-L17)
+- [UserController.java:1-151](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L1-L151)
 - [UserService.java:1-10](file://beast-user/src/main/java/com/campusbeast/user/service/UserService.java#L1-L10)
 - [UserServiceImpl.java:1-21](file://beast-user/src/main/java/com/campusbeast/user/service/impl/UserServiceImpl.java#L1-L21)
-- [UserController.java:1-119](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L1-L119)
 - [BaseEntity.java:1-30](file://beast-common/src/main/java/com/campusbeast/common/entity/BaseEntity.java#L1-L30)
 - [PasswordUtil.java:1-17](file://beast-common/src/main/java/com/campusbeast/common/util/PasswordUtil.java#L1-L17)
 - [R.java:1-60](file://beast-common/src/main/java/com/campusbeast/common/response/R.java#L1-L60)
 - [BusinessException.java:1-25](file://beast-common/src/main/java/com/campusbeast/common/exception/BusinessException.java#L1-L25)
 
 ## 架构总览
-用户服务对外暴露 REST 接口，内部通过 MyBatis-Plus 访问 MySQL；认证流程由认证服务（beast-auth）调用用户服务的 Feign 客户端完成。
+用户服务对外暴露 REST 接口，内部通过 MyBatis-Plus 访问 MySQL；认证流程由认证服务（beast-auth）调用用户服务的 Feign 客户端完成。安全机制确保敏感信息不会泄露到外部接口。
 
 ```mermaid
 sequenceDiagram
@@ -120,15 +119,16 @@ participant UserSvc as "用户服务(UserController)"
 participant DB as "数据库"
 Client->>Gateway : "POST /auth/login"
 Gateway->>Auth : "转发登录请求"
-Auth->>UserSvc : "Feign 获取用户信息(用户名)"
-UserSvc-->>Auth : "返回用户数据"
+Auth->>UserSvc : "Feign 获取用户信息(内部接口)"
+UserSvc-->>Auth : "返回完整用户数据(含密码)"
 Auth->>Auth : "校验密码(BCrypt)"
-Auth-->>Client : "返回令牌"
+Auth-->>Client : "返回令牌(不含敏感信息)"
 ```
 
 图表来源
-- [AuthController.java:1-61](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L1-L61)
-- [UserController.java:1-119](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L1-L119)
+- [AuthController.java:29-46](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L29-L46)
+- [UserController.java:59-66](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L59-L66)
+- [UserFeignClient.java:18-19](file://beast-api/src/main/java/com/campusbeast/api/feign/UserFeignClient.java#L18-L19)
 - [PasswordUtil.java:1-17](file://beast-common/src/main/java/com/campusbeast/common/util/PasswordUtil.java#L1-L17)
 
 ## 详细组件分析
@@ -184,15 +184,17 @@ ROLE ||--o{ USER_ROLE : "被分配"
 - [init.sql:6-41](file://sql/init.sql#L6-L41)
 
 章节来源
-- [User.java:1-27](file://beast-user/src/main/java/com/campusbeast/user/entity/User.java#L1-L27)
-- [Role.java:1-17](file://beast-user/src/main/java/com/campusbeast/user/entity/Role.java#L1-L17)
-- [UserRole.java:1-17](file://beast-user/src/main/java/com/campusbeast/user/entity/UserRole.java#L1-L17)
+- [UserController.java:1-151](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L1-L151)
 - [init.sql:6-41](file://sql/init.sql#L6-L41)
 
-### 用户 CRUD 业务逻辑
+### 用户 CRUD 业务逻辑与安全增强
+
+**更新** 增强了安全机制，在公开API中自动脱敏敏感信息
+
 - 列表查询：支持按昵称模糊查询，默认过滤已删除记录，返回分页结果
-- 按 ID 查询：不存在时抛出业务异常
-- 按用户名查询：服务层强制过滤已删除记录
+- 按 ID 查询：不存在时抛出业务异常，**自动将密码字段设置为null**
+- 按用户名查询：服务层强制过滤已删除记录，**自动将密码字段设置为null**
+- 内部用户名查询：新增的内部接口，返回包含密码的完整用户信息，仅用于服务间调用
 - 创建用户：入参包含用户名、密码、昵称、手机号、用户类型；密码经 BCrypt 加密后落库；初始状态设为启用
 - 更新用户：支持更新昵称、手机号、头像、状态；不存在则抛异常
 - 删除用户：当前实现为物理删除（removeById），未走逻辑删除
@@ -204,14 +206,16 @@ Build --> Encrypt["密码加密(BCrypt)"]
 Encrypt --> SetStatus["设置状态=启用"]
 SetStatus --> Save["保存用户"]
 Save --> Return["返回成功响应"]
+SecCheck(["公开API安全检查"]) --> HidePwd["隐藏密码字段<br/>setPassword(null)"]
+HidePwd --> SafeReturn["安全返回数据"]
 ```
 
 图表来源
-- [UserController.java:54-65](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L54-L65)
+- [UserController.java:36-66](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L36-L66)
 - [PasswordUtil.java:1-17](file://beast-common/src/main/java/com/campusbeast/common/util/PasswordUtil.java#L1-L17)
 
 章节来源
-- [UserController.java:25-93](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L25-L93)
+- [UserController.java:25-125](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L25-L125)
 - [UserServiceImpl.java:13-19](file://beast-user/src/main/java/com/campusbeast/user/service/impl/UserServiceImpl.java#L13-L19)
 
 ### RBAC 权限模型设计与实现
@@ -226,7 +230,7 @@ Save --> Return["返回成功响应"]
 
 章节来源
 - [init.sql:23-41](file://sql/init.sql#L23-L41)
-- [AuthController.java:27-44](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L27-L44)
+- [AuthController.java:29-46](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L29-L46)
 
 ### 用户状态管理与数据完整性约束
 - 状态管理
@@ -271,7 +275,7 @@ UserRole --|> BaseEntity
 
 图表来源
 - [BaseEntity.java:1-30](file://beast-common/src/main/java/com/campusbeast/common/entity/BaseEntity.java#L1-L30)
-- [User.java:1-27](file://beast-user/src/main/java/com/campusbeast/user/entity/User.java#L1-L27)
+- [UserController.java:1-151](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L1-L151)
 - [Role.java:1-17](file://beast-user/src/main/java/com/campusbeast/user/entity/Role.java#L1-L17)
 - [UserRole.java:1-17](file://beast-user/src/main/java/com/campusbeast/user/entity/UserRole.java#L1-L17)
 
@@ -279,17 +283,27 @@ UserRole --|> BaseEntity
 - [MyBatisPlusConfig.java:10-21](file://beast-user/src/main/java/com/campusbeast/user/config/MyBatisPlusConfig.java#L10-L21)
 - [init.sql:6-21](file://sql/init.sql#L6-L21)
 
-### API 接口与集成方式
-- 用户管理接口（beast-user）
-  - GET /user/list?nickname=xxx：分页查询用户列表
-  - GET /user/{id}：按 ID 查询用户
-  - GET /user/username/{username}：按用户名查询用户
-  - POST /user：创建用户
-  - PUT /user/{id}：更新用户
-  - DELETE /user/{id}：删除用户
-- 认证接口（beast-auth）
-  - POST /auth/login：用户名+密码登录，返回令牌
-  - POST /auth/logout：退出登录
+### API 接口与安全机制
+
+**更新** 新增了安全增强的API设计和内部接口
+
+#### 公开API接口（beast-user）
+- GET /user/list?nickname=xxx：分页查询用户列表
+- GET /user/{id}：按 ID 查询用户，**自动隐藏密码字段**
+- GET /user/username/{username}：按用户名查询用户，**自动隐藏密码字段**
+- POST /user：创建用户
+- POST /user/register：用户注册
+- PUT /user/{id}：更新用户
+- DELETE /user/{id}：删除用户
+
+#### 内部API接口（beast-user）
+- GET /user/internal/username/{username}：内部服务调用接口，返回包含密码的完整用户信息
+
+#### 认证接口（beast-auth）
+- POST /auth/login：用户名+密码登录，返回令牌
+- POST /auth/register：用户注册并自动登录
+- POST /auth/logout：退出登录
+- GET /auth/info：获取当前用户信息，**自动脱敏密码字段**
 
 ```mermaid
 sequenceDiagram
@@ -305,24 +319,62 @@ M->>D : "SELECT ... WHERE deleted=0"
 D-->>M : "结果集"
 M-->>S : "Page<User>"
 S-->>U : "Page<User>"
+U->>U : "检查敏感字段"
+U->>U : "隐藏密码字段"
 U-->>C : "R.success(Page)"
 ```
 
 图表来源
-- [UserController.java:25-34](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L25-L34)
+- [UserController.java:25-54](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L25-L54)
 - [UserServiceImpl.java:1-21](file://beast-user/src/main/java/com/campusbeast/user/service/impl/UserServiceImpl.java#L1-L21)
 - [UserMapper.java:1-10](file://beast-user/src/main/java/com/campusbeast/user/mapper/UserMapper.java#L1-L10)
 
 章节来源
-- [UserController.java:15-93](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L15-L93)
-- [AuthController.java:27-50](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L27-L50)
+- [UserController.java:15-125](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L15-L125)
+- [AuthController.java:29-85](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L29-L85)
+
+### 安全机制设计
+
+**新增** 详细的安全机制说明
+
+#### 数据脱敏策略
+- **公开API脱敏**：所有对外暴露的用户信息查询接口自动将密码字段设置为null
+- **内部API保留**：内部服务间调用的接口保留完整的用户信息，包括密码字段
+- **认证流程脱敏**：认证服务在返回用户信息时主动移除密码字段
+
+#### 服务间调用安全
+- **专用内部接口**：通过 `/internal/username/{username}` 端点提供服务间调用
+- **Feign客户端配置**：认证服务通过专门的Feign客户端调用内部接口
+- **职责分离**：公开接口负责数据脱敏，内部接口负责提供完整数据
+
+```mermaid
+flowchart TD
+PublicAPI["公开API<br/>/user/{id}, /user/username/{username}"] --> SecurityCheck["安全检查"]
+SecurityCheck --> HidePassword["隐藏密码字段<br/>setPassword(null)"]
+HidePassword --> SafeResponse["安全响应"]
+InternalAPI["内部API<br/>/user/internal/username/{username}"] --> FullData["返回完整数据<br/>包含密码字段"]
+FullData --> ServiceCall["服务间调用"]
+AuthFlow["认证流程"] --> InternalCall["调用内部接口"]
+InternalCall --> PasswordVerify["密码验证"]
+PasswordVerify --> TokenGenerate["生成令牌"]
+```
+
+图表来源
+- [UserController.java:36-66](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L36-L66)
+- [UserFeignClient.java:18-19](file://beast-api/src/main/java/com/campusbeast/api/feign/UserFeignClient.java#L18-L19)
+- [AuthController.java:29-46](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L29-L46)
+
+章节来源
+- [UserController.java:36-66](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L36-L66)
+- [UserFeignClient.java:12-24](file://beast-api/src/main/java/com/campusbeast/api/feign/UserFeignClient.java#L12-L24)
+- [AuthController.java:29-85](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L29-L85)
 
 ## 依赖关系分析
 - 模块内依赖
   - UserController 依赖 UserService，后者依赖 UserMapper
   - 实体继承 BaseEntity，复用通用字段
 - 跨模块依赖
-  - 认证服务通过 Feign 调用用户服务获取用户信息
+  - 认证服务通过 Feign 调用用户服务的内部接口获取用户信息
   - 公共模块提供统一响应体、异常、密码工具
 
 ```mermaid
@@ -335,10 +387,12 @@ UC --> PU["PasswordUtil"]
 U["User"] --> BE["BaseEntity"]
 Rl["Role"] --> BE
 UR["UserRole"] --> BE
+Auth["AuthController"] --> Feign["UserFeignClient"]
+Feign --> InternalAPI["内部接口"]
 ```
 
 图表来源
-- [UserController.java:1-119](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L1-L119)
+- [UserController.java:1-151](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L1-L151)
 - [UserService.java:1-10](file://beast-user/src/main/java/com/campusbeast/user/service/UserService.java#L1-L10)
 - [UserServiceImpl.java:1-21](file://beast-user/src/main/java/com/campusbeast/user/service/impl/UserServiceImpl.java#L1-L21)
 - [UserMapper.java:1-10](file://beast-user/src/main/java/com/campusbeast/user/mapper/UserMapper.java#L1-L10)
@@ -346,9 +400,11 @@ UR["UserRole"] --> BE
 - [PasswordUtil.java:1-17](file://beast-common/src/main/java/com/campusbeast/common/util/PasswordUtil.java#L1-L17)
 - [R.java:1-60](file://beast-common/src/main/java/com/campusbeast/common/response/R.java#L1-L60)
 - [BusinessException.java:1-25](file://beast-common/src/main/java/com/campusbeast/common/exception/BusinessException.java#L1-L25)
+- [AuthController.java:1-112](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L1-L112)
+- [UserFeignClient.java:1-25](file://beast-api/src/main/java/com/campusbeast/api/feign/UserFeignClient.java#L1-L25)
 
 章节来源
-- [AuthController.java:1-61](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L1-L61)
+- [AuthController.java:1-112](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L1-L112)
 
 ## 性能考虑
 - 查询优化
@@ -361,6 +417,9 @@ UR["UserRole"] --> BE
   - 热点用户信息可引入 Redis 缓存，注意一致性策略
 - 删除策略
   - 当前删除为物理删除，若需保留审计轨迹，建议改为逻辑删除并在所有查询中统一附加 deleted=0 条件
+- **安全性能**
+  - 数据脱敏操作开销极小，对整体性能影响可忽略不计
+  - 内部接口减少不必要的数据传输，提升服务间调用效率
 
 章节来源
 - [MyBatisPlusConfig.java:10-21](file://beast-user/src/main/java/com/campusbeast/user/config/MyBatisPlusConfig.java#L10-L21)
@@ -370,21 +429,24 @@ UR["UserRole"] --> BE
 - 常见错误
   - 404 用户不存在：按 ID/用户名查询时实体不存在会抛出业务异常
   - 401 用户名或密码错误：认证服务校验失败时抛出业务异常
+  - 503 用户服务暂时不可用：Feign客户端熔断降级时的错误响应
 - 定位步骤
   - 检查接口返回码与消息
   - 核对数据库中是否存在对应记录且未被逻辑删除
   - 确认密码是否经过相同算法加密存储
+  - 验证内部接口和公开接口的正确调用
 - 日志与追踪
   - 结合网关与服务日志定位链路
   - 使用 SkyWalking 等链路追踪工具辅助定位
 
 章节来源
-- [UserController.java:36-52](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L36-L52)
-- [AuthController.java:27-44](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L27-L44)
+- [UserController.java:36-66](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L36-L66)
+- [AuthController.java:29-46](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L29-L46)
+- [UserFeignClientFallback.java:12-24](file://beast-api/src/main/java/com/campusbeast/api/feign/UserFeignClientFallback.java#L12-L24)
 - [BusinessException.java:1-25](file://beast-common/src/main/java/com/campusbeast/common/exception/BusinessException.java#L1-L25)
 
 ## 结论
-用户服务提供了完整的基础用户管理能力，并具备 RBAC 所需的数据模型基础。当前认证流程已完成用户名与密码校验，但尚未实现基于角色的授权。建议优先完善角色与权限管理接口，并在认证或网关层接入鉴权逻辑，同时统一删除策略为逻辑删除以保障数据可追溯性。
+用户服务提供了完整的基础用户管理能力，并具备 RBAC 所需的数据模型基础。**最新的安全增强机制确保了敏感信息的保护**，通过公开API自动脱敏和内部接口安全调用的设计，有效防止了密码等敏感数据的泄露。当前认证流程已完成用户名与密码校验，但尚未实现基于角色的授权。建议优先完善角色与权限管理接口，并在认证或网关层接入鉴权逻辑，同时统一删除策略为逻辑删除以保障数据可追溯性。
 
 ## 附录
 
@@ -400,15 +462,24 @@ UR["UserRole"] --> BE
 - [init.sql:1-41](file://sql/init.sql#L1-L41)
 
 ### 隐私保护与数据安全
-- 密码安全
+
+**更新** 增强了隐私保护和数据安全机制
+
+- **密码安全**
   - 使用 BCrypt 加密存储，避免明文传输与存储
-- 敏感信息
+  - 公开API自动隐藏密码字段，防止敏感信息泄露
+- **敏感信息保护**
   - 手机号、头像等敏感字段在日志中脱敏处理
-- 传输安全
+  - 认证服务返回用户信息时主动移除密码字段
+- **传输安全**
   - 全站启用 HTTPS，网关层校验 Token
-- 最小权限
+  - 内部接口限制服务间调用，减少安全风险
+- **最小权限**
   - 遵循最小权限原则，按需授予角色与权限
+  - 区分公开接口和内部接口的访问权限
 
 章节来源
 - [PasswordUtil.java:1-17](file://beast-common/src/main/java/com/campusbeast/common/util/PasswordUtil.java#L1-L17)
-- [AuthController.java:27-44](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L27-L44)
+- [UserController.java:36-66](file://beast-user/src/main/java/com/campusbeast/user/controller/UserController.java#L36-L66)
+- [AuthController.java:29-85](file://beast-auth/src/main/java/com/campusbeast/auth/controller/AuthController.java#L29-L85)
+- [UserFeignClient.java:18-19](file://beast-api/src/main/java/com/campusbeast/api/feign/UserFeignClient.java#L18-L19)

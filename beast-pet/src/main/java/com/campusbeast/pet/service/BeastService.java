@@ -19,4 +19,6 @@ public interface BeastService extends IService<Beast> {
 
     List<BeastEvolution> getEvolutionPath(String species);
 
+    List<BeastEvolution> listEvolutions();
+
 }

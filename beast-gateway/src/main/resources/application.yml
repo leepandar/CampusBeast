@@ -34,7 +34,7 @@ spring:
         - id: user-route
           uri: lb://beast-user
           predicates:
-            - Path=/api/user/**
+            - Path=/api/user/**,/api/parent/**
           filters:
             - StripPrefix=1
             - name: Sentinel
@@ -44,14 +44,14 @@ spring:
         - id: class-route
           uri: lb://beast-class
           predicates:
-            - Path=/api/class/**,/api/student/**,/api/school/**
+            - Path=/api/class/**,/api/student/**,/api/school/**,/api/score/**,/api/group/**,/api/score-rule/**,/api/report/**,/api/tool/**
           filters:
             - StripPrefix=1
 
         - id: pet-route
           uri: lb://beast-pet
           predicates:
-            - Path=/api/pet/**
+            - Path=/api/pet/**,/api/beast/**
           filters:
             - StripPrefix=1
 
@@ -73,6 +73,13 @@ spring:
           uri: lb://beast-ai
           predicates:
             - Path=/api/ai/**
+          filters:
+            - StripPrefix=1
+
+        - id: shop-route
+          uri: lb://beast-shop
+          predicates:
+            - Path=/api/shop/**,/api/lottery/**
           filters:
             - StripPrefix=1
 

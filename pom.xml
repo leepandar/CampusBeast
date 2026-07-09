@@ -44,6 +44,7 @@
         <module>beast-task</module>
         <module>beast-story</module>
         <module>beast-ai</module>
+        <module>beast-shop</module>
     </modules>
 
     <dependencyManagement>
@@ -131,6 +132,11 @@
             <dependency>
                 <groupId>com.campusbeast</groupId>
                 <artifactId>beast-ai</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.campusbeast</groupId>
+                <artifactId>beast-shop</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
@@ -232,4 +238,5 @@
         </plugins>
     </build>
 
+</project>
 </project>

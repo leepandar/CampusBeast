@@ -201,4 +201,76 @@ public class BeastController {
         private Integer requireLevel;
     }
 
+    // ========== 宠物图鉴 ==========
+
+    @GetMapping("/collection/{classId}")
+    public R<List<Map<String, Object>>> collection(@PathVariable Long classId) {
+        // 获取班级所有神兽
+        List<Beast> beasts = beastService.list();
+        List<Beast> classBeasts = beasts.stream()
+                .filter(b -> b.getClassId().equals(classId))
+                .toList();
+
+        // 获取所有进化路径
+        List<BeastEvolution> allEvolutions = beastService.listEvolutions();
+
+        // 构建图鉴：标记已解锁（班级中存在该种类且达到对应阶段）
+        Set<String> unlockedSpecies = classBeasts.stream()
+                .map(b -> b.getSpecies() + "_" + b.getStage())
+                .collect(java.util.stream.Collectors.toSet());
+
+        List<Map<String, Object>> collection = new java.util.ArrayList<>();
+        for (BeastEvolution evo : allEvolutions) {
+            Map<String, Object> entry = new HashMap<>();
+            entry.put("id", evo.getId());
+            entry.put("species", evo.getSpecies());
+            entry.put("fromStage", evo.getFromStage());
+            entry.put("toStage", evo.getToStage());
+            entry.put("targetName", evo.getTargetName());
+            entry.put("targetAvatar", evo.getTargetAvatar());
+            entry.put("requireLevel", evo.getRequireLevel());
+            String key = evo.getSpecies() + "_" + evo.getToStage();
+            entry.put("unlocked", unlockedSpecies.contains(key));
+            collection.add(entry);
+        }
+        return R.success(collection);
+    }
+
+    // ========== 小组宠物 ==========
+
+    @GetMapping("/group/{groupId}")
+    public R<Beast> getGroupBeast(@PathVariable Long groupId) {
+        Beast beast = beastService.getByClassId(groupId);
+        if (beast == null) {
+            throw new BusinessException(404, "小组宠物不存在");
+        }
+        return R.success(beast);
+    }
+
+    @PostMapping("/group")
+    public R<Beast> createGroupBeast(@Validated @RequestBody CreateGroupBeastRequest request) {
+        Beast beast = new Beast();
+        beast.setClassId(request.getGroupId());
+        beast.setName(request.getName());
+        beast.setSpecies(request.getSpecies());
+        beast.setStage(1);
+        beast.setLevel(1);
+        beast.setExp(0L);
+        beast.setEnergy(100);
+        beast.setHealth(100);
+        beast.setHappiness(100);
+        beast.setAffinity(0);
+        beastService.save(beast);
+        return R.success("小组宠物创建成功", beast);
+    }
+
+    @Data
+    public static class CreateGroupBeastRequest {
+        @NotNull(message = "小组ID不能为空")
+        private Long groupId;
+        @NotBlank(message = "宠物名称不能为空")
+        private String name;
+        private String species;
+    }
+
 }

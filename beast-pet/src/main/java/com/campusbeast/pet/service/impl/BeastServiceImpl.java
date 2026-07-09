@@ -172,4 +172,13 @@ public class BeastServiceImpl extends ServiceImpl<BeastMapper, Beast> implements
         return evolutionMapper.selectList(wrapper);
     }
 
+    @Override
+    public List<BeastEvolution> listEvolutions() {
+        LambdaQueryWrapper<BeastEvolution> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(BeastEvolution::getDeleted, 0);
+        wrapper.orderByAsc(BeastEvolution::getSpecies)
+                .orderByAsc(BeastEvolution::getFromStage);
+        return evolutionMapper.selectList(wrapper);
+    }
+
 }

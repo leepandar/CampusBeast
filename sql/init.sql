@@ -93,7 +93,9 @@ CREATE TABLE IF NOT EXISTS t_student (
     student_name VARCHAR(64) NOT NULL COMMENT '学生姓名',
     student_no VARCHAR(64) COMMENT '学号',
     score INT DEFAULT 0 COMMENT '积分',
+    coin INT DEFAULT 0 COMMENT '班币',
     growth_value INT DEFAULT 0 COMMENT '成长值',
+    bind_code VARCHAR(32) COMMENT '家长绑定码',
     tenant_id BIGINT DEFAULT 0 COMMENT '租户ID',
     create_time DATETIME COMMENT '创建时间',
     update_time DATETIME COMMENT '更新时间',
@@ -390,3 +392,145 @@ INSERT INTO t_achievement (id, name, description, condition_type, condition_valu
 (5, '团结之星', '帮助同学完成任务', 'TASK_COUNT', 1, 100, 'achievement_help.png'),
 (6, '神兽伙伴', '神兽达到10级', 'BEAST_LEVEL', 10, 300, 'achievement_beast_lv10.png'),
 (7, '积分达人', '累计获得500积分', 'SCORE', 500, 200, 'achievement_score_500.png');
+
+-- ========== 小卖部系统 ==========
+CREATE TABLE IF NOT EXISTS t_shop_item (
+    id BIGINT PRIMARY KEY COMMENT '商品ID',
+    class_id BIGINT NOT NULL COMMENT '班级ID',
+    name VARCHAR(128) NOT NULL COMMENT '商品名称',
+    description VARCHAR(512) COMMENT '商品描述',
+    icon VARCHAR(512) COMMENT '商品图标',
+    price INT NOT NULL COMMENT '价格（班币）',
+    stock INT DEFAULT -1 COMMENT '库存：-1表示无限',
+    item_type VARCHAR(32) NOT NULL COMMENT '类型：VIRTUAL虚拟/PHYSICAL实物',
+    virtual_content VARCHAR(512) COMMENT '虚拟商品内容（如特权描述）',
+    status INT DEFAULT 1 COMMENT '状态：0下架 1上架',
+    sort_order INT DEFAULT 0 COMMENT '排序',
+    tenant_id BIGINT DEFAULT 0 COMMENT '租户ID',
+    create_time DATETIME COMMENT '创建时间',
+    update_time DATETIME COMMENT '更新时间',
+    deleted INT DEFAULT 0 COMMENT '逻辑删除',
+    version INT DEFAULT 0 COMMENT '乐观锁版本号',
+    INDEX idx_class_id (class_id),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='小卖部商品表';
+
+CREATE TABLE IF NOT EXISTS t_shop_order (
+    id BIGINT PRIMARY KEY COMMENT '订单ID',
+    student_id BIGINT NOT NULL COMMENT '学生ID',
+    item_id BIGINT NOT NULL COMMENT '商品ID',
+    item_name VARCHAR(128) COMMENT '商品名称',
+    quantity INT DEFAULT 1 COMMENT '数量',
+    total_price INT NOT NULL COMMENT '总价（班币）',
+    status INT DEFAULT 0 COMMENT '状态：0待发放 1已发放 2已取消',
+    deliver_info VARCHAR(512) COMMENT '发放信息',
+    tenant_id BIGINT DEFAULT 0 COMMENT '租户ID',
+    create_time DATETIME COMMENT '创建时间',
+    update_time DATETIME COMMENT '更新时间',
+    deleted INT DEFAULT 0 COMMENT '逻辑删除',
+    version INT DEFAULT 0 COMMENT '乐观锁版本号',
+    INDEX idx_student_id (student_id),
+    INDEX idx_item_id (item_id),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='小卖部订单表';
+
+CREATE TABLE IF NOT EXISTS t_lottery_config (
+    id BIGINT PRIMARY KEY COMMENT '抽奖配置ID',
+    class_id BIGINT NOT NULL COMMENT '班级ID',
+    name VARCHAR(128) NOT NULL COMMENT '活动名称',
+    lottery_type VARCHAR(32) NOT NULL COMMENT '类型：WHEEL大转盘/EGG砸金蛋/BLIND盲盒',
+    cost_score INT DEFAULT 0 COMMENT '消耗积分',
+    cost_coin INT DEFAULT 0 COMMENT '消耗班币',
+    prizes TEXT COMMENT '奖品列表JSON：[{name,icon,probability,type}]',
+    status INT DEFAULT 1 COMMENT '状态：0禁用 1启用',
+    start_time DATETIME COMMENT '开始时间',
+    end_time DATETIME COMMENT '结束时间',
+    tenant_id BIGINT DEFAULT 0 COMMENT '租户ID',
+    create_time DATETIME COMMENT '创建时间',
+    update_time DATETIME COMMENT '更新时间',
+    deleted INT DEFAULT 0 COMMENT '逻辑删除',
+    version INT DEFAULT 0 COMMENT '乐观锁版本号',
+    INDEX idx_class_id (class_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='抽奖配置表';
+
+CREATE TABLE IF NOT EXISTS t_lottery_record (
+    id BIGINT PRIMARY KEY COMMENT '记录ID',
+    student_id BIGINT NOT NULL COMMENT '学生ID',
+    config_id BIGINT NOT NULL COMMENT '抽奖配置ID',
+    prize_name VARCHAR(128) COMMENT '奖品名称',
+    prize_icon VARCHAR(512) COMMENT '奖品图标',
+    is_won INT DEFAULT 0 COMMENT '是否中奖：0未中 1已中',
+    tenant_id BIGINT DEFAULT 0 COMMENT '租户ID',
+    create_time DATETIME COMMENT '创建时间',
+    update_time DATETIME COMMENT '更新时间',
+    deleted INT DEFAULT 0 COMMENT '逻辑删除',
+    version INT DEFAULT 0 COMMENT '乐观锁版本号',
+    INDEX idx_student_id (student_id),
+    INDEX idx_config_id (config_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='抽奖记录表';
+
+-- ========== 积分规则系统 ==========
+CREATE TABLE IF NOT EXISTS t_score_rule (
+    id BIGINT PRIMARY KEY COMMENT '规则ID',
+    class_id BIGINT NOT NULL COMMENT '班级ID',
+    name VARCHAR(128) NOT NULL COMMENT '规则名称',
+    score INT NOT NULL COMMENT '分值（正数加分，负数扣分）',
+    category VARCHAR(64) COMMENT '分类：DISCIPLINE纪律/STUDY学习/LABOR劳动/CUSTOM自定义',
+    icon VARCHAR(255) COMMENT '图标',
+    applicable_role VARCHAR(32) DEFAULT 'TEACHER' COMMENT '适用角色：TEACHER班主任/ASSISTANT科任老师/ALL全部',
+    status INT DEFAULT 1 COMMENT '状态：0禁用 1启用',
+    sort_order INT DEFAULT 0 COMMENT '排序',
+    tenant_id BIGINT DEFAULT 0 COMMENT '租户ID',
+    create_time DATETIME COMMENT '创建时间',
+    update_time DATETIME COMMENT '更新时间',
+    deleted INT DEFAULT 0 COMMENT '逻辑删除',
+    version INT DEFAULT 0 COMMENT '乐观锁版本号',
+    INDEX idx_class_id (class_id),
+    INDEX idx_category (category)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='积分规则表';
+
+-- ========== 小组系统 ==========
+CREATE TABLE IF NOT EXISTS t_group (
+    id BIGINT PRIMARY KEY COMMENT '小组ID',
+    class_id BIGINT NOT NULL COMMENT '班级ID',
+    group_name VARCHAR(64) NOT NULL COMMENT '小组名称',
+    beast_id BIGINT COMMENT '组宠ID',
+    avatar VARCHAR(512) COMMENT '小组头像',
+    total_score INT DEFAULT 0 COMMENT '小组总积分',
+    tenant_id BIGINT DEFAULT 0 COMMENT '租户ID',
+    create_time DATETIME COMMENT '创建时间',
+    update_time DATETIME COMMENT '更新时间',
+    deleted INT DEFAULT 0 COMMENT '逻辑删除',
+    version INT DEFAULT 0 COMMENT '乐观锁版本号',
+    INDEX idx_class_id (class_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='小组定义表';
+
+CREATE TABLE IF NOT EXISTS t_group_member (
+    id BIGINT PRIMARY KEY COMMENT 'ID',
+    group_id BIGINT NOT NULL COMMENT '小组ID',
+    student_id BIGINT NOT NULL COMMENT '学生ID',
+    tenant_id BIGINT DEFAULT 0 COMMENT '租户ID',
+    create_time DATETIME COMMENT '创建时间',
+    update_time DATETIME COMMENT '更新时间',
+    deleted INT DEFAULT 0 COMMENT '逻辑删除',
+    version INT DEFAULT 0 COMMENT '乐观锁版本号',
+    INDEX idx_group_id (group_id),
+    INDEX idx_student_id (student_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='小组成员表';
+
+-- ========== 家长绑定 ==========
+CREATE TABLE IF NOT EXISTS t_parent_binding (
+    id BIGINT PRIMARY KEY COMMENT 'ID',
+    parent_user_id BIGINT NOT NULL COMMENT '家长用户ID',
+    student_id BIGINT NOT NULL COMMENT '学生ID',
+    bind_code VARCHAR(32) NOT NULL COMMENT '绑定码',
+    status INT DEFAULT 1 COMMENT '状态：0解绑 1已绑定',
+    tenant_id BIGINT DEFAULT 0 COMMENT '租户ID',
+    create_time DATETIME COMMENT '创建时间',
+    update_time DATETIME COMMENT '更新时间',
+    deleted INT DEFAULT 0 COMMENT '逻辑删除',
+    version INT DEFAULT 0 COMMENT '乐观锁版本号',
+    INDEX idx_parent_user_id (parent_user_id),
+    INDEX idx_student_id (student_id),
+    INDEX idx_bind_code (bind_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='家长绑定表';
