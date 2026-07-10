@@ -1,0 +1,1 @@
+经全仓检索，该仓库为纯后端 Spring Cloud Alibaba 微服务聚合工程，未发现任何前端样式相关代码（无 .css/.scss/.less/.stylus 文件、无 HTML 模板、无 Vue/React/Angular 等前端框架引用、无 Tailwind/Bootstrap/Ant Design/Element UI 等 UI 库依赖）。`frontend_style` 类别不适用于此仓库。

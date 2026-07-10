@@ -1,19 +1,20 @@
-本仓库采用 Maven 多模块聚合工程，通过根 pom.xml 的 dependencyManagement 与 properties 实现第三方依赖版本的集中管控，各业务模块仅声明 groupId/artifactId，不写版本号。
+## 系统概述
+本仓库采用 Maven 聚合工程 + `dependencyManagement` 集中声明依赖版本的策略，通过父 POM 统一管控 Spring Cloud、Spring Cloud Alibaba 及第三方库的版本，确保全仓微服务依赖一致。
 
-1. 版本集中管理
-- 根 POM 继承 spring-boot-starter-parent:3.3.0，并定义统一的 properties：java.version=21、spring-cloud.version=2023.0.2、spring-cloud-alibaba.version=2023.0.1.0、mybatis-plus.version=3.5.5、sa-token.version=1.45.0、druid.version=1.2.20、redisson.version=3.26.1、xxl-job.version=2.4.0、seata.version=2.0.0、skywalking.version=9.7.0、lombok.version=1.18.32、springdoc.version=2.3.0。
-- 通过 dependencyManagement 引入 spring-cloud-dependencies 与 spring-cloud-alibaba-dependencies BOM，以及 MyBatis-Plus、Sa-Token、Druid、Redisson、XXL-Job、Seata、SkyWalking、SpringDoc 等关键组件的版本号，子模块引用时省略 version。
-- 所有内部模块（beast-common、beast-gateway、beast-auth、beast-user、beast-class、beast-pet、beast-task、beast-story、beast-ai）在 dependencyManagement 中统一声明为 ${project.version}，保证跨模块版本一致。
+## 核心机制
+- **父 POM 继承**：根 `pom.xml` 继承 `spring-boot-starter-parent:3.3.0`，并声明 `<properties>` 集中定义所有第三方库版本（如 `spring-cloud.version=2023.0.2`、`mybatis-plus.version=3.5.5`、`sa-token.version=1.45.0` 等）。
+- **BOM 导入**：在 `<dependencyManagement>` 中通过 `<scope>import</scope>` 引入 `spring-cloud-dependencies` 与 `spring-cloud-alibaba-dependencies` BOM，由官方对齐子组件版本。
+- **内部模块版本锁定**：所有 `com.campusbeast:*` 内部模块（`beast-common-*`、`beast-api`、各业务服务）均在顶层 `<dependencyManagement>` 中以 `${project.version}` 声明，子模块引用时不写版本号。
+- **公共能力分层**：`beast-common` 作为二级聚合父模块，再拆分为 `core`、`mybatis`、`feign`、`redis`、`log`、`sms` 六个子包，各自仅声明自身所需依赖，避免传递污染。
 
-2. 构建与插件约定
-- 使用 spring-boot-maven-plugin 打包，并将 lombok 排除出最终 jar。
-- maven-compiler-plugin 固定 source/target=21、编码 UTF-8。
+## 关键文件
+- `pom.xml` — 根聚合 POM，集中管理所有外部依赖版本与内部模块列表
+- `beast-common/pom.xml` — 共享库聚合父 POM，组织 `beast-common-*` 子模块
+- 各业务模块 `*/pom.xml` — 仅声明自身依赖坐标，版本号由父 POM 提供
 
-3. 例外与风险点
-- beast-common/pom.xml 中 fastjson:2.0.51 直接硬编码了版本号，未纳入根 POM 的 properties/dependencyManagement，存在与其他模块潜在版本冲突的风险。
-- 未发现 .m2/settings.xml、私有 Nexus/阿里云镜像或 mvnw 配置，默认使用中央仓库；若团队有私有制品库需求，需在用户级 settings 或 CI 环境中补充。
-
-4. 开发者应遵循的规则
-- 新增第三方依赖时，先在根 POM 的 properties 中定义版本号，再在 dependencyManagement 中声明，子模块只写 groupId/artifactId。
-- 禁止在业务模块 pom 中硬编码第三方依赖版本（除已存在的 fastjson 外，后续应迁移至统一管理）。
-- 升级 Spring Cloud / Spring Cloud Alibaba 时，优先对齐官方兼容矩阵，避免混用不兼容的 BOM 版本。
+## 设计决策与约定
+- **禁止子模块重复声明版本**：所有依赖在父 POM 的 `<dependencyManagement>` 中统一定义，子模块只写 groupId/artifactId。
+- **Lombok 使用 `provided` scope**：编译期注解处理器，不参与运行时打包，已在根 `<build><pluginManagement>` 中排除。
+- **无私有仓库配置**：未发现 `<repositories>` / `<mirror>` / `<server>` 配置，默认使用中央仓库；如需接入企业 Nexus/Artifactory，应在根 POM 或用户级 `settings.xml` 中补充。
+- **无 lockfile**：Maven 未生成类似 `go.sum` / `package-lock.json` 的锁文件，依赖解析结果随本地仓库缓存变化，升级时需人工校验兼容性。
+- **fastjson 硬编码版本**：`beast-common-core/pom.xml` 中对 `com.alibaba:fastjson` 直接写死 `2.0.51`，未纳入顶层 `<properties>`，属于例外情况，建议后续迁移至集中管理。

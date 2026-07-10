@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: beast_class
+title: beast_class
+scope:
+    - beast-class/
+source_files: []
+depends_on: []
+related_to: []

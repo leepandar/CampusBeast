@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: beast_shop
+title: 小卖部与抽奖业务服务（beast-shop）
+scope:
+    - beast-shop/
+source_files: []
+depends_on: []
+related_to: []

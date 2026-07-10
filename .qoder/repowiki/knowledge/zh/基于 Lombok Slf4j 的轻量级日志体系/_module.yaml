@@ -3,12 +3,10 @@ module_path: logging_system
 title: 基于 Lombok Slf4j 的轻量级日志体系
 scope: []
 source_files:
-    - beast-common/src/main/java/com/campusbeast/common/exception/GlobalExceptionHandler.java
-    - beast-pet/src/main/java/com/campusbeast/pet/service/impl/BeastServiceImpl.java
-    - beast-task/src/main/java/com/campusbeast/task/service/impl/ClassTaskServiceImpl.java
-    - beast-story/src/main/java/com/campusbeast/story/service/impl/DailyStoryServiceImpl.java
-    - beast-pet/src/main/resources/application.yml
-    - beast-gateway/src/main/resources/application.yml
-    - beast-auth/src/main/resources/application.yml
+    - beast-common/beast-common-log/src/main/java/com/campusbeast/common/log/annotation/AccessLog.java
+    - beast-common/beast-common-log/src/main/java/com/campusbeast/common/log/aspect/AccessLogAspect.java
+    - beast-common/beast-common-log/pom.xml
+    - beast-class/src/main/resources/application.yml
+    - beast-class/src/main/java/com/campusbeast/classs/service/impl/ScoreServiceImpl.java
 depends_on: []
 related_to: []

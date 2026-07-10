@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: beast_user
+title: beast_user
+scope:
+    - beast-user/
+source_files: []
+depends_on: []
+related_to: []

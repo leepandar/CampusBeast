@@ -1,0 +1,12 @@
+schema_version: 1
+module_path: error_handling
+title: 统一业务异常与全局错误处理体系
+scope: []
+source_files:
+    - beast-common/beast-common-core/src/main/java/com/campusbeast/common/exception/BusinessException.java
+    - beast-common/beast-common-mybatis/src/main/java/com/campusbeast/common/exception/GlobalExceptionHandler.java
+    - beast-common/beast-common-core/src/main/java/com/campusbeast/common/response/R.java
+    - beast-gateway/src/main/java/com/campusbeast/gateway/controller/FallbackController.java
+    - beast-api/src/main/java/com/campusbeast/api/feign/AiFeignClientFallback.java
+depends_on: []
+related_to: []

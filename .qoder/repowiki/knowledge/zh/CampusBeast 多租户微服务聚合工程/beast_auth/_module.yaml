@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: beast_auth
+title: beast_auth
+scope:
+    - beast-auth/
+source_files: []
+depends_on: []
+related_to: []

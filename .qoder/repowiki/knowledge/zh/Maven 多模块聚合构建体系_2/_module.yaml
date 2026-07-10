@@ -1,0 +1,12 @@
+schema_version: 1
+module_path: build_system
+title: Maven 多模块聚合构建体系
+scope: []
+source_files:
+    - pom.xml
+    - beast-common/pom.xml
+    - beast-common/beast-common-core/pom.xml
+    - beast-gateway/pom.xml
+    - beast-ai/pom.xml
+depends_on: []
+related_to: []

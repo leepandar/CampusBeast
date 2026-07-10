@@ -1,1 +1,0 @@
-经全面检索，该仓库为纯后端微服务聚合工程（Spring Cloud Alibaba），所有模块均为 Java/Spring Boot 微服务，未发现任何 CSS、SCSS、HTML、Vue/React/Angular 等前端资源或构建配置。因此 `frontend_style` 类别不适用于此仓库。

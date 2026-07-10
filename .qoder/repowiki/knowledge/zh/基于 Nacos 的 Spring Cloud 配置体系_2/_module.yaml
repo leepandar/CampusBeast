@@ -1,0 +1,19 @@
+schema_version: 1
+module_path: configuration_system
+title: 基于 Nacos 的 Spring Cloud 配置体系
+scope: []
+source_files:
+    - pom.xml
+    - beast-ai/src/main/resources/bootstrap.yml
+    - beast-auth/src/main/resources/bootstrap.yml
+    - beast-class/src/main/resources/bootstrap.yml
+    - beast-gateway/src/main/resources/bootstrap.yml
+    - beast-ai/src/main/resources/application.yml
+    - beast-auth/src/main/resources/application.yml
+    - beast-class/src/main/resources/application.yml
+    - beast-gateway/src/main/resources/application.yml
+    - beast-common/beast-common-sms/src/main/java/com/campusbeast/common/sms/properties/SmsProperties.java
+    - beast-common/beast-common-sms/src/main/java/com/campusbeast/common/sms/config/SmsAutoConfiguration.java
+    - beast-ai/src/main/java/com/campusbeast/ai/config/AiConfig.java
+depends_on: []
+related_to: []

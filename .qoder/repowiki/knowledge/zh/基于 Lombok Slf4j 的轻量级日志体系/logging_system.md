@@ -1,100 +1,96 @@
 ## 日志系统概述
 
-CampusBeast 微服务聚合工程采用基于 Lombok @Slf4j 注解和 SLF4J API 的轻量级日志体系，通过 Spring Boot 默认的 Logback 实现进行日志输出。
+CampusBeast 项目采用基于 Lombok Slf4j 的轻量级日志体系，通过注解驱动的 AOP 切面实现统一的访问日志记录，结合各模块自定义的业务日志输出。
 
-## 技术栈与依赖
+## 核心架构
 
-- **日志框架**: SLF4J (Simple Logging Facade for Java)
-- **具体实现**: Logback (Spring Boot 默认集成)
-- **注解支持**: Lombok @Slf4j 自动生成 logger 实例
-- **版本管理**: 通过 Spring Boot Parent 统一管理，无需显式声明依赖
+### 1. 日志框架选择
+- **日志门面**: SLF4J (通过 Lombok 的 @Slf4j 注解)
+- **日志实现**: Logback (Spring Boot 默认集成)
+- **AOP 框架**: AspectJ (用于请求日志拦截)
 
-## 核心架构设计
+### 2. 核心组件
 
-### 1. 统一日志注解模式
-所有需要日志记录的类使用 `@Slf4j` 注解，由 Lombok 在编译时生成对应的 logger 实例：
+#### 访问日志注解 (@AccessLog)
+位于 `beast-common-log` 模块，提供声明式访问日志记录能力：
+- 标注在 Controller 方法上自动记录请求信息
+- 支持接口描述字段，便于日志分类和检索
+
+#### 访问日志切面 (AccessLogAspect)
+实现请求全链路日志记录：
+- 记录请求 URL、HTTP 方法、类名、方法名
+- 自动计算并记录请求耗时
+- 智能参数序列化，避免打印大对象和敏感信息
+- 统一异常捕获和错误日志记录
+
+### 3. 日志级别策略
+
+**开发环境**:
+- 全局设置为 DEBUG 级别 (`com.campusbeast: DEBUG`)
+- 详细记录 SQL 执行、租户上下文设置等调试信息
+
+**生产环境**:
+- 建议调整为 INFO 或 WARN 级别
+- 保留关键业务操作和异常信息
+
+### 4. 日志格式规范
+
+#### 访问日志格式
+```
+[接口描述] 开始调用: GET /api/users | UserController.getUser | 参数: [1, "张三"]
+[接口描述] 调用成功: GET /api/users | 耗时: 45ms
+[接口描述] 调用异常: POST /api/orders | 耗时: 120ms | 异常: 库存不足
+```
+
+#### 业务日志格式
 ```java
-@Slf4j
-@Service
-public class BeastServiceImpl {
-    public void evolve(Long beastId) {
-        log.info("神兽进化: beastId={}, species={}", beastId, species);
-    }
-}
+log.info("学生[{}]积分变化：{} → {}，来源：{}", studentId, beforeScore, newScore, source);
+log.error("AI故事生成失败: {}", e.getMessage());
+log.warn("当前线程未设置租户 ID，使用默认值 0");
 ```
 
-### 2. 全局异常处理日志
-在 `beast-common` 模块中定义了统一的异常处理器 `GlobalExceptionHandler`，集中记录各类异常信息：
-- 业务异常：记录错误码和消息
-- 参数校验异常：收集字段验证错误信息
-- 非法参数异常：记录参数详情
-- 系统异常：记录完整堆栈信息
+### 5. 特殊处理机制
 
-### 3. 结构化日志格式
-项目采用键值对格式的结构化日志，便于日志分析和检索：
-- 关键业务操作：`log.info("神兽进化: beastId={}, species={}, stage={}->{}", ...)`
-- 错误信息：`log.error("AI故事生成失败: {}", e.getMessage())`
-- 调试信息：`log.debug("排行榜更新: classId={}, score={}", ...)`
+#### 参数安全过滤
+- HttpServletRequest 对象不直接打印，仅显示类型标识
+- 大对象使用类名 + 内存地址代替完整内容
+- 字符串参数进行引号包裹，便于识别
 
-## 日志级别策略
+#### 租户上下文日志
+- 租户过滤器中记录租户 ID 设置过程
+- 未设置租户时输出警告日志
+- 支持调试模式下的详细租户信息输出
 
-### 各模块配置差异
-不同微服务根据功能特点配置不同的日志级别：
+### 6. 配置管理
 
-- **业务服务** (beast-pet, beast-user, beast-class 等): `com.campusbeast: DEBUG`
-- **网关服务** (beast-gateway): `org.springframework.cloud.gateway: DEBUG`
-- **认证服务** (beast-auth): `com.campusbeast: DEBUG`
-
-### 日志级别使用规范
-- **DEBUG**: 详细的调试信息，如排行榜计算、状态检查
-- **INFO**: 重要的业务流程节点，如用户登录、任务完成、神兽进化
-- **WARN**: 可恢复的异常情况，如外部服务调用失败降级
-- **ERROR**: 严重错误，如数据库连接失败、业务逻辑异常
-
-## 关键文件与位置
-
-### 核心配置文件
-- `beast-*/src/main/resources/application.yml`: 各模块日志级别配置
-- `beast-common/src/main/java/com/campusbeast/common/exception/GlobalExceptionHandler.java`: 全局异常日志处理
-
-### 典型使用示例
-- `beast-pet/service/impl/BeastServiceImpl.java`: 业务日志记录
-- `beast-task/service/impl/ClassTaskServiceImpl.java`: 任务处理日志
-- `beast-story/service/impl/DailyStoryServiceImpl.java`: AI服务调用日志
-
-## 开发规范与建议
-
-### 1. 日志内容规范
-- 使用占位符 `{}` 而非字符串拼接，提升性能
-- 包含关键业务标识（如 userId、taskId、beastId）
-- 错误日志必须包含完整的异常堆栈
-- 避免记录敏感信息（密码、token、身份证号等）
-
-### 2. 日志级别选择
-- 正常业务流程使用 INFO 级别
-- 临时调试信息使用 DEBUG 级别
-- 潜在问题或降级处理使用 WARN 级别
-- 系统错误或异常使用 ERROR 级别
-
-### 3. 性能考虑
-- 生产环境建议将日志级别调整为 INFO 或更高
-- 避免在高频调用的方法中使用 DEBUG 日志
-- 大对象序列化前检查日志级别，避免不必要的性能开销
-
-## 监控与运维
-
-### 健康检查集成
-通过 Spring Boot Actuator 暴露健康检查端点，结合日志系统进行服务监控：
+每个微服务模块的 `application.yml` 中都包含独立的日志配置：
 ```yaml
-management:
-  endpoints:
-    web:
-      exposure:
-        include: "*"
-  endpoint:
-    health:
-      show-details: always
+logging:
+  level:
+    com.campusbeast: DEBUG
 ```
 
-### 分布式追踪集成
-项目集成了 Apache SkyWalking APM 工具包，支持链路追踪和性能监控，可与日志系统配合使用进行问题定位。
+## 使用规范
+
+### 开发者指南
+1. **Controller 层**: 对重要接口添加 `@AccessLog` 注解
+2. **Service 层**: 使用 `@Slf4j` 注解注入日志器
+3. **日志级别选择**:
+   - `info`: 关键业务操作、状态变更
+   - `warn`: 异常情况但不影响业务流程
+   - `error`: 系统异常、外部调用失败
+   - `debug`: 调试信息、详细执行流程
+
+### 最佳实践
+- 避免在循环中频繁输出日志
+- 敏感信息（密码、密钥）必须脱敏处理
+- 使用参数化日志而非字符串拼接
+- 为复杂业务操作添加结构化日志字段
+
+## 扩展性设计
+
+该日志体系具有良好的扩展性：
+- 可通过新增注解实现特定场景的日志记录
+- 支持自定义日志格式和输出目标
+- 易于集成第三方日志收集系统（如 ELK、SkyWalking）
+- 可结合 MDC 实现分布式链路追踪
