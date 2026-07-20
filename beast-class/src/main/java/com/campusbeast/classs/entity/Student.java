@@ -24,4 +24,6 @@ public class Student extends BaseEntity {
 
     private Integer growthValue;
 
+    private String bindCode;
+
 }

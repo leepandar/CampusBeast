@@ -34,6 +34,7 @@
     </properties>
 
     <modules>
+        <module>beast-nacos</module>
         <module>beast-common</module>
         <module>beast-api</module>
         <module>beast-gateway</module>

@@ -3,7 +3,7 @@ schema_version: 1
 locale: zh-CN
 branch: main
 nodes_managed: true
-exported_at: "2026-07-10T05:47:13Z"
+exported_at: "2026-07-20T03:18:38Z"
 modules:
     "":
         dir_name: CampusBeast 多租户微服务聚合工程
@@ -117,92 +117,21 @@ modules:
         children: []
         depends_on: []
         related_to: []
+    beast_ui:
+        dir_name: CampusBeast 前端应用（Vue 3 + Vite）
+        title: CampusBeast 前端应用（Vue 3 + Vite）
+        scope:
+            - beast-ui/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
     beast_user:
         dir_name: beast_user
         title: beast_user
         scope:
             - beast-user/
         source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    build_system:
-        dir_name: Maven 多模块聚合构建体系_2
-        title: Maven 多模块聚合构建体系
-        scope: []
-        source_files:
-            - pom.xml
-            - beast-common/pom.xml
-            - beast-common/beast-common-core/pom.xml
-            - beast-gateway/pom.xml
-            - beast-ai/pom.xml
-        children: []
-        depends_on: []
-        related_to: []
-    configuration_system:
-        dir_name: 基于 Nacos 的 Spring Cloud 配置体系_2
-        title: 基于 Nacos 的 Spring Cloud 配置体系
-        scope: []
-        source_files:
-            - pom.xml
-            - beast-ai/src/main/resources/bootstrap.yml
-            - beast-auth/src/main/resources/bootstrap.yml
-            - beast-class/src/main/resources/bootstrap.yml
-            - beast-gateway/src/main/resources/bootstrap.yml
-            - beast-ai/src/main/resources/application.yml
-            - beast-auth/src/main/resources/application.yml
-            - beast-class/src/main/resources/application.yml
-            - beast-gateway/src/main/resources/application.yml
-            - beast-common/beast-common-sms/src/main/java/com/campusbeast/common/sms/properties/SmsProperties.java
-            - beast-common/beast-common-sms/src/main/java/com/campusbeast/common/sms/config/SmsAutoConfiguration.java
-            - beast-ai/src/main/java/com/campusbeast/ai/config/AiConfig.java
-        children: []
-        depends_on: []
-        related_to: []
-    dependency_management:
-        dir_name: Maven 多模块依赖版本统一管理_2
-        title: Maven 多模块依赖版本统一管理
-        scope: []
-        source_files:
-            - pom.xml
-            - beast-common/pom.xml
-            - beast-gateway/pom.xml
-        children: []
-        depends_on: []
-        related_to: []
-    error_handling:
-        dir_name: 统一业务异常与全局错误处理体系_2
-        title: 统一业务异常与全局错误处理体系
-        scope: []
-        source_files:
-            - beast-common/beast-common-core/src/main/java/com/campusbeast/common/exception/BusinessException.java
-            - beast-common/beast-common-mybatis/src/main/java/com/campusbeast/common/exception/GlobalExceptionHandler.java
-            - beast-common/beast-common-core/src/main/java/com/campusbeast/common/response/R.java
-            - beast-gateway/src/main/java/com/campusbeast/gateway/controller/FallbackController.java
-            - beast-api/src/main/java/com/campusbeast/api/feign/AiFeignClientFallback.java
-        children: []
-        depends_on: []
-        related_to: []
-    frontend_style:
-        dir_name: 前端样式系统：本仓库不包含前端代码_2
-        title: 前端样式系统：本仓库不包含前端代码
-        scope: []
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    logging_system:
-        dir_name: 基于 Lombok Slf4j 的轻量级日志体系_2
-        title: 基于 Lombok Slf4j 的轻量级日志体系
-        scope: []
-        source_files:
-            - beast-common/src/main/java/com/campusbeast/common/exception/GlobalExceptionHandler.java
-            - beast-pet/src/main/java/com/campusbeast/pet/service/impl/BeastServiceImpl.java
-            - beast-task/src/main/java/com/campusbeast/task/service/impl/ClassTaskServiceImpl.java
-            - beast-story/src/main/java/com/campusbeast/story/service/impl/DailyStoryServiceImpl.java
-            - beast-pet/src/main/resources/application.yml
-            - beast-gateway/src/main/resources/application.yml
-            - beast-auth/src/main/resources/application.yml
         children: []
         depends_on: []
         related_to: []
