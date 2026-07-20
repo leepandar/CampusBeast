@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: beast_ui
+title: CampusBeast 前端应用（Vue 3 + Vite）
+scope:
+    - beast-ui/
+source_files: []
+depends_on: []
+related_to: []
