@@ -35,10 +35,10 @@
 
     <modules>
         <module>beast-nacos</module>
-        <module>beast-common</module>
-        <module>beast-api</module>
         <module>beast-gateway</module>
         <module>beast-auth</module>
+        <module>beast-common</module>
+        <module>beast-api</module>
         <module>beast-user</module>
         <module>beast-class</module>
         <module>beast-pet</module>

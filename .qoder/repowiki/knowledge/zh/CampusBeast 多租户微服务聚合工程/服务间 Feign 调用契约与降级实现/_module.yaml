@@ -1,8 +1,0 @@
-schema_version: 1
-module_path: beast_api
-title: 服务间 Feign 调用契约与降级实现
-scope:
-    - beast-api/
-source_files: []
-depends_on: []
-related_to: []

@@ -1,8 +1,0 @@
-schema_version: 1
-module_path: beast_gateway
-title: beast_gateway
-scope:
-    - beast-gateway/
-source_files: []
-depends_on: []
-related_to: []

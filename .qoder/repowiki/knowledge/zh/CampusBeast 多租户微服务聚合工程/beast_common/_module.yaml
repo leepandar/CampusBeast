@@ -1,8 +1,0 @@
-schema_version: 1
-module_path: beast_common
-title: beast_common
-scope:
-    - beast-common/
-source_files: []
-depends_on: []
-related_to: []

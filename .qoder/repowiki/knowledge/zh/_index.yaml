@@ -3,118 +3,15 @@ schema_version: 1
 locale: zh-CN
 branch: main
 nodes_managed: true
-exported_at: "2026-07-20T03:18:38Z"
+exported_at: "2026-07-20T06:18:22Z"
 modules:
     "":
-        dir_name: CampusBeast 多租户微服务聚合工程
-        title: CampusBeast 多租户微服务聚合工程
-        scope:
-            - README.md
-            - pom.xml
-            - sql/
+        dir_name: CampusBeast 班宠乐园微服务工程
+        title: CampusBeast 班宠乐园微服务工程
+        scope: []
         source_files: []
         children:
-            - beast_ai
-            - beast_api
-            - beast_auth
-            - beast_class
-            - beast_common
-            - beast_gateway
-            - beast_pet
-            - beast_shop
-            - beast_story
-            - beast_task
-            - beast_user
-        depends_on: []
-        related_to: []
-    beast_ai:
-        dir_name: beast_ai
-        title: beast_ai
-        scope:
-            - beast-ai/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    beast_api:
-        dir_name: 服务间 Feign 调用契约与降级实现
-        title: 服务间 Feign 调用契约与降级实现
-        scope:
-            - beast-api/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    beast_auth:
-        dir_name: beast_auth
-        title: beast_auth
-        scope:
-            - beast-auth/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    beast_class:
-        dir_name: beast_class
-        title: beast_class
-        scope:
-            - beast-class/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    beast_common:
-        dir_name: beast_common
-        title: beast_common
-        scope:
-            - beast-common/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    beast_gateway:
-        dir_name: beast_gateway
-        title: beast_gateway
-        scope:
-            - beast-gateway/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    beast_pet:
-        dir_name: beast_pet
-        title: beast_pet
-        scope:
-            - beast-pet/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    beast_shop:
-        dir_name: 小卖部与抽奖业务服务（beast-shop）
-        title: 小卖部与抽奖业务服务（beast-shop）
-        scope:
-            - beast-shop/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    beast_story:
-        dir_name: beast_story
-        title: beast_story
-        scope:
-            - beast-story/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    beast_task:
-        dir_name: beast_task
-        title: beast_task
-        scope:
-            - beast-task/
-        source_files: []
-        children: []
+            - beast_ui
         depends_on: []
         related_to: []
     beast_ui:
@@ -122,15 +19,6 @@ modules:
         title: CampusBeast 前端应用（Vue 3 + Vite）
         scope:
             - beast-ui/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    beast_user:
-        dir_name: beast_user
-        title: beast_user
-        scope:
-            - beast-user/
         source_files: []
         children: []
         depends_on: []
