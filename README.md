@@ -4,7 +4,7 @@
 
 《数码宝贝》是90后童年的回忆，亚古兽进化。。。所以我想把数码宝贝的进化史结合进校园宠物。功能正在开发中，敬请期待。
 
-🚀 AI Native → AI 原生（或“人工智能原生”）
+🚀 AI Native → AI 原生
 
 🐉 Classroom Virtual Beast → 课堂虚拟灵兽
 
@@ -12,7 +12,7 @@
 
 🤖 LLM Powered → 大语言模型驱动
 
-📱 Mini Program Ready → 支持小程序（
+📱 Mini Program Ready → 支持小程序
 
 ☁️ Cloud Native → 云原生
 
